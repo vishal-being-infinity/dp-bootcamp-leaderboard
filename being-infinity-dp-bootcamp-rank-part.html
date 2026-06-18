@@ -1,0 +1,2792 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DP Bootcamp Leaderboard — Being Infinity</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+
+/* ============================================================
+   THEME TOKENS
+   ============================================================ */
+:root{
+  --bg: #0C0F16;
+  --bg-grid: #FFFFFF;
+  --surface: #141925;
+  --surface-2: #1B2230;
+  --surface-3: #232B3C;
+  --border: #2A3344;
+  --text: #ECEFF5;
+  --text-muted: #8B95A8;
+  --text-faint: #5C6679;
+
+  --gold: #F0B649;
+  --gold-soft: rgba(240,182,73,0.14);
+  --silver: #C2CADA;
+  --silver-soft: rgba(194,202,218,0.12);
+  --bronze: #E08A56;
+  --bronze-soft: rgba(224,138,86,0.14);
+
+  --mint: #56E8C4;
+  --mint-soft: rgba(86,232,196,0.14);
+  --violet: #8C95F6;
+  --violet-soft: rgba(140,149,246,0.14);
+  --rose: #F2789A;
+
+  --tile-empty: #232B3C;
+  --tile-empty-border: #323D52;
+
+  --shadow: 0 18px 40px -12px rgba(0,0,0,0.55);
+  --shadow-sm: 0 8px 18px -8px rgba(0,0,0,0.45);
+  --radius: 18px;
+  --radius-sm: 10px;
+}
+
+html[data-theme="light"]{
+  --bg: #F7F5F0;
+  --bg-grid: #1B1F27;
+  --surface: #FFFFFF;
+  --surface-2: #F1EEE6;
+  --surface-3: #E9E4D8;
+  --border: #E2DCCC;
+  --text: #20242C;
+  --text-muted: #6B7280;
+  --text-faint: #9CA3AF;
+
+  --gold: #B8821F;
+  --gold-soft: rgba(184,130,31,0.12);
+  --silver: #6B7280;
+  --silver-soft: rgba(107,114,128,0.12);
+  --bronze: #B05A2C;
+  --bronze-soft: rgba(176,90,44,0.12);
+
+  --mint: #0E9B7E;
+  --mint-soft: rgba(14,155,126,0.12);
+  --violet: #5A63D8;
+  --violet-soft: rgba(90,99,216,0.12);
+  --rose: #D6477B;
+
+  --tile-empty: #EFEAE0;
+  --tile-empty-border: #D9D2C2;
+
+  --shadow: 0 18px 40px -16px rgba(40,30,10,0.18);
+  --shadow-sm: 0 8px 18px -10px rgba(40,30,10,0.14);
+}
+
+*{ box-sizing: border-box; }
+html,body{ margin:0; padding:0; }
+body{
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  transition: background .3s ease, color .3s ease;
+  min-height: 100vh;
+}
+h1,h2,h3,.display{ font-family: 'Space Grotesk', sans-serif; }
+.mono{ font-family: 'JetBrains Mono', monospace; }
+a{ color: inherit; }
+button{ font-family: inherit; }
+
+::selection{ background: var(--mint-soft); }
+
+:focus-visible{
+  outline: 2px solid var(--mint);
+  outline-offset: 2px;
+}
+
+/* subtle DP-table grid texture, used behind hero */
+.grid-texture{
+  position: absolute; inset:0;
+  pointer-events:none;
+  background-image:
+    linear-gradient(var(--bg-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--bg-grid) 1px, transparent 1px);
+  background-size: 34px 34px;
+  opacity: 0.045;
+  mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black 40%, transparent 80%);
+}
+
+.wrap{
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 0 20px 80px;
+  position: relative;
+}
+
+/* ============================================================
+   HEADER
+   ============================================================ */
+header.top{
+  position: relative;
+  padding: 28px 0 8px;
+  overflow: hidden;
+}
+.topbar{
+  display:flex; align-items:center; justify-content:space-between;
+  gap: 16px; flex-wrap: wrap;
+  position: relative; z-index:1;
+}
+.brand{ display:flex; align-items:center; gap:12px; }
+.brand .logo-chip{
+  width:44px; height:44px; border-radius: 12px;
+  overflow:hidden; flex-shrink:0;
+  background:#000;
+  box-shadow: var(--shadow-sm);
+}
+.brand .logo-chip img{ width:100%; height:100%; object-fit:cover; display:block; }
+.brand-text .org{
+  font-size: 13px; color: var(--text-muted); letter-spacing: .04em;
+  text-transform: uppercase; font-weight:600;
+}
+.brand-text h1{
+  font-size: 19px; margin:1px 0 0; font-weight:700; letter-spacing:-.01em;
+}
+
+.controls{ display:flex; align-items:center; gap:10px; }
+.search-box{
+  display:flex; align-items:center; gap:8px;
+  background: var(--surface); border:1px solid var(--border);
+  border-radius: 999px; padding: 9px 16px;
+  min-width: 220px;
+}
+.search-box input{
+  border:none; background:none; outline:none; color:var(--text);
+  font-size:14px; width:100%; font-family:'Inter',sans-serif;
+}
+.search-box input::placeholder{ color: var(--text-faint); }
+.search-box svg{ flex-shrink:0; color: var(--text-faint); }
+
+.theme-toggle{
+  width:38px; height:38px; border-radius:50%;
+  border:1px solid var(--border); background: var(--surface);
+  display:flex; align-items:center; justify-content:center;
+  cursor:pointer; color: var(--text); flex-shrink:0;
+  transition: transform .15s ease;
+}
+.theme-toggle:hover{ transform: translateY(-1px); }
+.theme-toggle svg{ width:18px; height:18px; }
+.theme-toggle .sun{ display:none; }
+html[data-theme="light"] .theme-toggle .sun{ display:block; }
+html[data-theme="light"] .theme-toggle .moon{ display:none; }
+
+.hero-line{
+  position:relative; z-index:1;
+  margin-top: 26px;
+}
+.hero-line .eyebrow{
+  font-size: 12.5px; font-weight:600; letter-spacing:.08em; text-transform:uppercase;
+  color: var(--mint); display:flex; align-items:center; gap:8px;
+}
+.hero-line .eyebrow .dot{
+  width:6px; height:6px; border-radius:50%; background: var(--mint);
+  box-shadow: 0 0 0 3px var(--mint-soft);
+}
+.hero-line h2{
+  font-size: clamp(26px, 4vw, 38px); line-height:1.08; margin: 8px 0 6px;
+  font-weight: 700; letter-spacing: -0.01em;
+}
+.hero-line p{
+  color: var(--text-muted); font-size: 14.5px; margin:0; max-width: 560px;
+}
+.meta-row{
+  display:flex; gap:18px; flex-wrap:wrap; margin-top:16px;
+}
+.meta-pill{
+  display:flex; align-items:center; gap:7px;
+  font-size:12.5px; color: var(--text-muted);
+  background: var(--surface); border:1px solid var(--border);
+  padding:6px 12px; border-radius:999px;
+}
+.meta-pill b{ color: var(--text); font-weight:600; }
+.meta-pill .sw{ width:7px; height:7px; border-radius:50%; }
+
+/* ============================================================
+   PODIUM
+   ============================================================ */
+.podium-section{ margin-top: 36px; }
+.section-title{
+  display:flex; align-items:baseline; justify-content:space-between;
+  margin-bottom:16px;
+}
+.section-title h3{
+  font-size:13px; text-transform:uppercase; letter-spacing:.08em;
+  font-weight:700; color: var(--text-muted); margin:0;
+}
+.podium-grid{
+  display:grid; grid-template-columns: 1fr 1fr 1fr;
+  gap:14px; align-items:end;
+}
+.podium-card{
+  background: var(--surface);
+  border:1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 22px 16px 20px;
+  text-align:center;
+  box-shadow: var(--shadow-sm);
+  position:relative;
+  opacity:0; transform: translateY(14px);
+  animation: rise .55s ease forwards;
+}
+@media (prefers-reduced-motion: reduce){
+  .podium-card{ animation:none; opacity:1; transform:none; }
+}
+.podium-card.rank-1{ order:2; padding-top:30px; }
+.podium-card.rank-2{ order:1; animation-delay:.08s; }
+.podium-card.rank-3{ order:3; animation-delay:.16s; }
+@keyframes rise{ to{ opacity:1; transform:translateY(0); } }
+
+.podium-card .rank-cell{
+  width:30px; height:30px; margin: 0 auto 12px;
+  border-radius:7px; display:flex; align-items:center; justify-content:center;
+  font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:14px;
+  border:1px solid var(--border);
+}
+.podium-card.rank-1 .rank-cell{ background: var(--gold-soft); color: var(--gold); border-color: var(--gold); width:36px; height:36px; font-size:16px; }
+.podium-card.rank-2 .rank-cell{ background: var(--silver-soft); color: var(--silver); border-color: var(--silver); }
+.podium-card.rank-3 .rank-cell{ background: var(--bronze-soft); color: var(--bronze); border-color: var(--bronze); }
+
+.avatar{
+  width:58px; height:58px; border-radius:50%;
+  margin: 0 auto 12px; display:flex; align-items:center; justify-content:center;
+  font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:19px;
+  color:#11141C;
+}
+.podium-card.rank-1 .avatar{ width:68px; height:68px; font-size:22px; background: linear-gradient(150deg, var(--gold), #F7D58A); }
+.podium-card.rank-2 .avatar{ background: linear-gradient(150deg, var(--silver), #E4E8F0); }
+.podium-card.rank-3 .avatar{ background: linear-gradient(150deg, var(--bronze), #F0B98A); }
+
+.podium-card .pname{
+  font-weight:700; font-size:15px; margin:0 0 2px; letter-spacing:-.005em;
+}
+.podium-card .puser{
+  font-size:11.5px; color: var(--text-faint); margin:0 0 14px;
+}
+.podium-card .pscore{
+  font-family:'Space Grotesk',sans-serif; font-weight:700;
+  font-size: 28px; line-height:1; margin-bottom:2px;
+}
+.podium-card.rank-1 .pscore{ font-size:34px; }
+.podium-card .pscore-label{
+  font-size:10.5px; text-transform:uppercase; letter-spacing:.07em;
+  color: var(--text-faint); margin-bottom:14px;
+}
+.podium-stats{
+  display:flex; justify-content:center; gap:8px; flex-wrap:wrap;
+  border-top:1px solid var(--border); padding-top:12px;
+}
+.podium-stats .pstat{ text-align:center; flex:1 1 64px; max-width:84px; }
+.podium-stats .pstat .v{ font-family:'JetBrains Mono',monospace; font-weight:600; font-size:13px; }
+.podium-stats .pstat .v .of{ color: var(--text-faint); font-weight:500; }
+.podium-stats .pstat .l{ font-size:9.5px; color:var(--text-faint); text-transform:uppercase; letter-spacing:.05em; }
+
+/* ============================================================
+   TILES (DP-cell motif)
+   ============================================================ */
+.tiles{ display:inline-flex; gap:3px; vertical-align:middle; }
+.tile{
+  width:9px; height:9px; border-radius:2.5px;
+  background: var(--tile-empty); border:1px solid var(--tile-empty-border);
+}
+.tile.filled{ background: var(--mint); border-color: var(--mint); }
+.tile.filled.alt{ background: var(--violet); border-color: var(--violet); }
+.tile-row-label{ font-size:11px; color:var(--text-muted); margin-right:6px; }
+
+/* ============================================================
+   TABLE
+   ============================================================ */
+.board-section{ margin-top:40px; }
+.board-card{
+  background: var(--surface); border:1px solid var(--border);
+  border-radius: var(--radius); overflow:hidden; box-shadow: var(--shadow-sm);
+}
+.table-scroll{ overflow-x:auto; }
+table{ width:100%; border-collapse:collapse; min-width: 760px; }
+thead th{
+  text-align:left; font-size:11px; text-transform:uppercase; letter-spacing:.06em;
+  color: var(--text-faint); font-weight:600; padding:14px 16px;
+  border-bottom:1px solid var(--border); white-space:nowrap;
+  position: sticky; top:0; background: var(--surface);
+}
+thead th.sortable{ cursor:pointer; user-select:none; }
+thead th.sortable:hover{ color: var(--text); }
+thead th .arrow{ opacity:0; font-size:9px; margin-left:4px; }
+thead th.wrap-head{ white-space:normal; max-width:120px; line-height:1.3; }
+thead th.active .arrow{ opacity:1; color: var(--mint); }
+
+tbody tr{ border-bottom:1px solid var(--border); cursor:pointer; transition: background .12s ease; }
+tbody tr:last-child{ border-bottom:none; }
+tbody tr:hover{ background: var(--surface-2); }
+tbody tr.top3{ background: var(--surface-2); }
+tbody td{ padding:13px 16px; font-size:13.5px; vertical-align:middle; }
+
+.rank-badge{
+  display:inline-flex; align-items:center; justify-content:center;
+  width:26px; height:26px; border-radius:7px; font-weight:700;
+  font-family:'Space Grotesk',sans-serif; font-size:12.5px;
+  background: var(--surface-3); color: var(--text-muted); border:1px solid var(--border);
+}
+.rank-badge.r1{ background: var(--gold-soft); color: var(--gold); border-color: var(--gold); }
+.rank-badge.r2{ background: var(--silver-soft); color: var(--silver); border-color: var(--silver); }
+.rank-badge.r3{ background: var(--bronze-soft); color: var(--bronze); border-color: var(--bronze); }
+
+.who{ display:flex; align-items:center; gap:11px; }
+.who .av{
+  width:32px; height:32px; border-radius:50%; flex-shrink:0;
+  background: var(--surface-3); color: var(--text);
+  display:flex; align-items:center; justify-content:center;
+  font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:12.5px;
+}
+.who .info .n{ font-weight:600; font-size:13.5px; }
+.who .info .u{ font-size:11px; color:var(--text-faint); font-family:'JetBrains Mono',monospace; }
+
+.score-cell{ display:flex; align-items:center; gap:10px; }
+.score-num{ font-family:'JetBrains Mono',monospace; font-weight:700; font-size:13.5px; min-width:30px; }
+.score-bar{ width:64px; height:6px; border-radius:4px; background: var(--tile-empty); overflow:hidden; flex-shrink:0; }
+.score-bar i{ display:block; height:100%; background: linear-gradient(90deg, var(--mint), var(--violet)); border-radius:4px; }
+
+.sub{ color: var(--text-faint); font-size:11.5px; }
+.chev{ color: var(--text-faint); transition: transform .15s ease; }
+tr.expanded .chev{ transform: rotate(90deg); }
+
+.detail-row td{ padding:0; }
+.detail-wrap{
+  padding: 4px 20px 22px; background: var(--surface-2);
+  display:grid; grid-template-columns: repeat(3,1fr); gap:16px;
+}
+@media (max-width:760px){ .detail-wrap{ grid-template-columns:1fr; } }
+.detail-block{
+  background: var(--surface); border:1px solid var(--border);
+  border-radius: var(--radius-sm); padding:14px 16px;
+}
+.detail-block h4{
+  margin:0 0 10px; font-size:11px; text-transform:uppercase; letter-spacing:.06em;
+  color: var(--text-faint); font-weight:700;
+}
+.detail-line{ display:flex; align-items:center; justify-content:space-between; padding:5px 0; font-size:12.5px; }
+.detail-line span:first-child{ color: var(--text-muted); }
+.detail-line span.val{ font-family:'JetBrains Mono',monospace; font-weight:600; }
+
+.col-hide-sm{ }
+@media (max-width: 700px){
+  .col-hide-sm{ display:none; }
+}
+
+/* ============================================================
+   FOOTER / LEGEND
+   ============================================================ */
+.legend-card{
+  margin-top:28px; background: var(--surface); border:1px solid var(--border);
+  border-radius: var(--radius); padding:20px 22px;
+}
+.legend-card h4{ margin:0 0 12px; font-size:13px; }
+.legend-bars{ display:flex; flex-direction:column; gap:9px; }
+.legend-bar-row{ display:flex; align-items:center; gap:12px; }
+.legend-bar-row .lbl{ width:140px; font-size:12.5px; color: var(--text-muted); flex-shrink:0; }
+.legend-bar-row .bar-track{ flex:1; height:8px; border-radius:5px; background: var(--tile-empty); overflow:hidden; }
+.legend-bar-row .bar-fill{ height:100%; border-radius:5px; }
+.legend-bar-row .pct{ font-family:'JetBrains Mono',monospace; font-size:12px; width:42px; text-align:right; color:var(--text-muted); }
+
+footer.page-footer{
+  text-align:center; margin-top:34px; padding-top:18px;
+  border-top:1px solid var(--border);
+  font-size:12px; color: var(--text-faint);
+}
+
+.charts-section{ margin-top:28px; }
+.chart-card{
+  background: var(--surface); border:1px solid var(--border);
+  border-radius: var(--radius); padding:22px 24px 18px;
+}
+.chart-card-head h4{ margin:0 0 4px; font-size:15px; font-weight:700; }
+.chart-card-head p{ margin:0 0 16px; font-size:12.5px; color: var(--text-muted); max-width:480px; }
+.chart-legend{ display:flex; gap:18px; margin-bottom:18px; }
+.chart-legend .lg-item{ display:flex; align-items:center; gap:6px; font-size:12px; color: var(--text-muted); }
+.chart-legend .lg-item i{ width:9px; height:9px; border-radius:2px; display:inline-block; }
+.bar-group{ display:flex; align-items:flex-end; justify-content:center; gap:34px; height:200px; padding:0 8px; border-bottom:1px solid var(--border); position:relative; }
+.bar-group .gridline{ position:absolute; left:0; right:0; border-top:1px dashed var(--border); font-size:10px; color:var(--text-faint); }
+.bar-group .gridline span{ position:absolute; left:-2px; top:-7px; background:var(--surface); padding-right:4px; }
+.bar-set{ display:flex; align-items:flex-end; gap:7px; position:relative; z-index:1; }
+.bar-col{ width:30px; border-radius:6px 6px 3px 3px; position:relative; transition: height .6s ease; }
+.bar-col .bar-val{ position:absolute; top:-20px; left:0; right:0; text-align:center; font-family:'JetBrains Mono',monospace; font-size:11px; font-weight:600; color: var(--text); }
+.bar-col.attendance{ background: linear-gradient(180deg, var(--violet), var(--violet) 100%); opacity:.92; }
+.bar-col.solved{ background: linear-gradient(180deg, var(--mint), var(--mint) 100%); opacity:.92; }
+.bar-labels{ display:flex; justify-content:center; gap:34px; margin-top:12px; padding:0 8px; }
+.bar-labels .blabel{ width:67px; text-align:center; font-size:12.5px; font-weight:600; color: var(--text-muted); }
+.chart-foot{
+  display:flex; gap:24px; flex-wrap:wrap; justify-content:center;
+  margin-top:18px; padding-top:14px; border-top:1px solid var(--border);
+}
+.chart-foot .cf-item{ text-align:center; font-size:11.5px; color: var(--text-faint); }
+.chart-foot .cf-item b{ display:block; font-family:'JetBrains Mono',monospace; color: var(--text); font-size:13px; font-weight:700; margin-bottom:2px; }
+
+.empty-state{ text-align:center; padding:50px 20px; color: var(--text-muted); font-size:14px; }
+
+@media (max-width:560px){
+  .podium-grid{ gap:8px; }
+  .podium-card{ padding:16px 8px 14px; }
+  .podium-card.rank-1 .avatar{ width:56px; height:56px; font-size:18px; }
+  .podium-card .pscore{ font-size:22px; }
+  .podium-card.rank-1 .pscore{ font-size:26px; }
+  .search-box{ min-width:0; flex:1; }
+  .controls{ width:100%; }
+  .bar-group{ gap:18px; }
+  .bar-set{ gap:5px; }
+  .bar-col{ width:22px; }
+  .bar-labels{ gap:18px; }
+  .bar-labels .blabel{ width:49px; font-size:11px; }
+  .chart-card{ padding:18px 14px 14px; }
+}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <header class="top">
+    <div class="grid-texture"></div>
+    <div class="topbar">
+      <div class="brand">
+        <div class="logo-chip"><img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/4gHYSUNDX1BST0ZJTEUAAQEAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADb/2wBDAAUDBAQEAwUEBAQFBQUGBwwIBwcHBw8LCwkMEQ8SEhEPERETFhwXExQaFRERGCEYGh0dHx8fExciJCIeJBweHx7/2wBDAQUFBQcGBw4ICA4eFBEUHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh7/wAARCAGzAj4DASIAAhEBAxEB/8QAHQABAAEFAQEBAAAAAAAAAAAAAAUCAwQGBwgBCf/EAEgQAAIBAwMCBAMDCAcFBwUAAAABAgMEEQUGIRIxB0FRYRMicRSBkQgyQlKhscHRFRYjM2Jy4SRDU5LwJTQ1NmOD8SZEc4Ki/8QAHAEBAAIDAQEBAAAAAAAAAAAAAAQFAgMGAQcI/8QANREAAgIBAwIDBgUEAgMBAAAAAAECAwQFESESMRNBUQYiMmFxgRSRsdHhFSOhwULwMzRS8f/aAAwDAQACEQMRAD8A8ZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFdClVr1Y0qNOdScnhRists27wz8P9Y3vqSpWkPg2UJJVrma+WK9vVnrPw88Pdp7OtorT9Pp1rvjruq8FOo37Py+iJ2LgW5C6lwvUrszUqsX3Xy/Q8t7d8HPELW1GdDb9e2pSWVUusUl+3k263/Jq3tOn1VtQ0elL9X40n+6J6u+0P1Pn2h+pbQ0epfE9yit17Ib9xJHky/8Ayb990KTnb3GlXTX6EK7T/akc93RsLd+2nJ6xoN5b04/734blD/mXB70+Nl8tfifKsqVWlKlWhCpCSw4SWU/uMbNHra9xtCnX7k/7kU0fnMD1d4seB+ia5Tq6htmFPTNSeZOkuKNR+mP0W/bg8wa9pGoaHqlbTdTtp29zRl0yjJftXqimycSzHe01x6nRYmdVlR3g+fQwAARiYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADYvDza11u3ctvpdBSjTb6q9RL8yHmzXT07+T3oVLQ9ox1CrDF3qHzyk+Gofoom4GL+JuUfLuyHnZP4epyXfyOlbY0mw27pVHTNNoRo0KUcYXeTxy2/qTELj3It101nJ8+P7naxqUY9MUcRbJyl1S7k1G5zjnkrVd47ohFcYXDyfftL/WMvDNLJr7T78lLufch3c5fc+O447jwgkSzuE1yznPjRsay3jolSvSpRhqtvFyoVIrmeFnpfqbc7nnufHWT7s13YsboOE1wzfj2zpmrId0eGrmhVtripb14OFSnJxlF900Wzqn5Re3Kembmhq9pDpoXyzNLspr+Zys4XIplRY65eR3mPcrq1NeYABpNwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABk6Vbu71O2tV/vasYfiz19prha2NC3gsRp04xX3I8obLSe69MUu32iP7z1HGt2wzqfZypSU5efBQ609+mJMRuOfUuK4WCFVw15lSuZZ5l+06dVHOSg2S7rpdm/ofPtGH3ZFfaf8XP1DuH+sZqowcCVdx/iCr/AOJkT9ox3Z9+O32Z74Q6SV+Osdz5K44wRbr9+Q67fGcM88LY9UTUPHa1p3+x7irKOZ20o1IvHY83Hp3xF/tNmapCS4dCR5iOK9oa1HJTXmjrNGk3Q0/JgAFCW4AAAAAAAAAAAAAAAAAAANm2fs3U9xVOunH4Fqvzq01x93qZRi5PZG6jHtyJquqLbfkjWQdv0zw10GzhF3MZ3dRd3KWE/uJT+pu2nHD0ulj7/wCZLjg2tbvg6er2L1GcOp9K+TZ58B3HVfDHQr2lP7F8S0q/otSzH70/5nLd2bU1Tbtw43VProP8ytDmL/kabcayrlrgqdR0PM09b2x49VyiAABoKgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAz9vV1ba7Y128KFeDb+89NU7iPw4yTyms9zyum0013R3fZutrVNv29dzTqRio1F6NHU+y9q8WdT8+fyKjVquqMZryNwdxh8MK49/uIhXCz+cypV1z8x3Cr+RQOJLfaGucn37Q/UilW4x1H34+fMyVZrcCUVx7n37R7kWq3/WT78Y8dZ4oEn9o4RchWT7vJEKtlFcLjpafkjyUNkZRgtzB8Vr6NpsW+fUuqrH4cfvPOR1Dxt1yNxG00qlNPpfxKqX7Dl583169W5bS8uDq9Oq8OlcdwACmJwAAAAAAAAAAAAAAAAABtXh3txa5qfxbmLVnQeZv9Z/qnbrNU7WlGjRhGFOKxGK4Na8P7Gnpu1rSCS66sVVm8ecucfuJ/rXcu8SlVwT82fWPZjT68PFVjXvy5b/RGb8RevAUk/Mwvi48z6qvKJWzOn8ZepIQrYXfsY2p29vqFpUtrqnGrSqLElLn/AOGWvic9/wAC5CfHseOO/DNN3RbBwnymcF3xt+pt/WJUVmVtVzOjJ+np9UQB27xW0yGobWq14xTrWj+LF48u0kcRKPJq8Kxpdj45reAsHLlXH4XyvoAARypAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABtGwNdelX7tq0sW9d8t/oyNXBvxsieParYPlGFlasi4y7M73SuVJKSfD7F1V36o5ftXdUrdRtL+eafCjN9zerW8p16calKcZwfOUz6jpmp0Z9acHs/Nef8A+HO5GJKqW23BMqtz3RUqvP5xGKqlz2H2h+Ra9JE8NslPjf8AWT78bCxnki1Xy0i4qnHfIcdu4VTRIKrkjte1qlplhUuKssYT6V6mDrOt2umW8qlerHrXKjnlnLdx65daxcuVSTjST+SBzetazXhwddb3m/8AH1LDEwnZLeXYxNWvq2pahVvK7zOo8/RGIAfN5Scm2+7L9LZbIAA8PQAAAAAAAAAAAAAAAfVy0fAAegdOnGNhQiu0acUvwL/xF5PggdtX8brQ7SspdWaaz65xz+3JJKqsZOpqXVBNH1fDzU6IOL8kZfWvU+qePMxFUeD66vBn4bJSyvmZkanJdhVx58kb8X34K4Vs+eR0HjyvLcua01V0m8hL8x288/8AKzz2dq3rqKsts3k+r56lN0o/WXH7jipSak14iRwftNfG3Jil5IAArjmwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAASGl6vfadPNvWfT+q+UR4M67J1y6oPZnjipLZm62e9ISgo3VJxl5tdiSobn0+os/HUf8zSOe0re4rf3VCrU/ywbJOy2vuK9j1WujXtVeqpMvaPaTUK1tv1fVESeJR3fBtlfddhSfFTrfrF5/cROo71uptxsqapx7ZkYX9SN3c/8A09qHHpSZi3m2twWizc6ReU0uXmm+DHK17Ub47Sey+S2PK6MeL42bI67uri7qurcVZVJPnllkrq0qtJ4qU5wf+KLRQUTbb3ZNQAB4AAAAAAAAAAAAAAAAAAAAADcPD/W1bzemV5qMJyzTb7Z9P4m/xqPjk4jFuMlJPDXKZtug7rlTpxt75t44VT29y40/OjBeHZx6Mu9O1R0x8OfbyOhutx3wUqsn3ZB0NUpV1mnUjL2yX1ce5fR6ZLdMulqKfZkwqia7nypVUIuTeEvNkJW1e1to9VWvFY8smp7k3XVu1K2sc06PZy82iJk5VVC77v0I2Rq0a135Pm/tc/pG5hZUJZoUeW/WX+hqwfLywcxbZK2bnLuzl7bZWzc5d2AAazWAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACqlTnVqRp0oSnOTxGMVltgFJnaPpOpaxdxtNMsq91Wk8KNODZ2Pwp8A9V1z4Wpbnc9PsGlJUf95UX8D0ltbaegbXso2mjabQt4pcyUV1S+rLPF0yy7mXCKTN1ynHfRD3pf4PNGzvyedx6koV9cuqWmUXz0L5ps6xoHgbsbS6UPj2tW/rR5c6sv4HVpyXPZGNUbWfIvKdMx6123fzOcv1nLufxbL0REWO3dAsIKNppFlSS7YpL95nJUqa6adOnBeywVTllYLM5IsI1xS2SIDunLuz7UqcYMK4p0ppqdOMvqslybxnksVJZNqivQ8UmQuqba0C/i43Wk2lTOcv4aT98NGja94NbRv1OVrRq2dR5w6b4TOmzfkWZy8zCzDouXvxX5EujLvq+GTPNG6fBbcGmwlW02pC/pJ8RjxLH0Ocanpt/plxKhf2lW3qR7qccHtmU8ZykyG17RdK1mjKlqNjQrxaxmUefxKjI0CEuaZbfXsXmPrko7K1b/TueNAdp3t4OQi53O3q+O7+BP+DOR6vpd/pN1K21C2qUKi8pLuc/k4V2M9rI/fyL7Hy6shb1v9zCABFJIAAAAAAAAAAAAB9Scmkk232SJ/Q9n63qrjKlaypUn+nUWF+BlGMpPaKNtNFl0umuLb+Rr4Oq6T4YWsMT1C7nV9YwWDZ9N2doNkk6djTk0+8uW/qTIafbLvwdHi+yOoXreSUV83+xwq3+1r+4VbvnEUzLlV1nCg43XPZfDeX+w9B0dPsKaXRZW8UvSmjJVK3xhUKP/IjetOmv+Rbw9hLdubl9k/3PNFend969Ovx+vF8Fg9OOysZr57Kg/wD20R2obX0K9zGtp1Bp/qxxj6Y7GD02flIws9g8lLeu1P6pr9zzoDteqeGGi3MG7OdS2qc8p5ivuNN1zwz16xzO0jG8p9/k4kRrMS2HdFBm+zeo4nMq916rn+TRgXbq3r2tV0rijOlNd4yWGWiMUTWwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMzRdMvdY1Ohpun0JV7mvJRhCK7hLc8bSW7KtD0q/wBa1Ojp2m207i5rS6YwisnrfwZ8GtK2na0dS1ilC81hpSbksxpZ8kvUlvA/wtsNjaTG6u4Qr6xXjmtVaz0f4V/M6TUwu3mdDgafGG07O/6HG6trErm6qHtH19f4KOywuxbm8eZVPgsVJpIulwczu0U1JcZXL9PUxqkuSupJJ9zHqSb8zNIzTZRUlzwY9STwV1H3MapPJtijYkymcst5ZZqTz58CpIx5y4NkUbEj7OeX3Lcpe5ROfJanU7m3k2I+ykizUkJS57lmpL3MkmzOO5TUa54ILcugaXrdvKlf2kKuU0pNLKJipPnuWKk+H7mUqo2R6ZrdG+qUoS6o8Hn3fXhtf6RKd3pkZXVpy3FL5oL+Jz+ScW1JNNd0z1zWUZQaaTi+6ZzTxA8PbTU1UvdLjG3uksuCXyz/ANTmNR0BxTsx+3p+x0mFqvVtC78ziAMi/s7mwuZW93RlSqRfKaMc5dpp7MvE9wADwAAqhCU5qEIuUm8JLuwCkn9s7V1HW6kZQg6Vu3zUkv3Gy7J2P8TovdWi+GnCl5fedJt6VKhTVOlGMYrsoossbT3P3p8I6vSPZqeTtbke7H083+xB7b2fpOkpS+Eq1ZLmc+Xn+Bs8OmMemKSXsi0mVKWO5bwqhWtorg+h4eHRix6KYJF5duORnjtwUKXHDwfXJ47mexYwluVqXPYqUuOxZ6seZUpPPfgKJJii6pYRWmmyyufPsXIt9w4m5Ivx5wl2Min3yYsHwXoSa8zCSMJrfgwdf25o+uUJU76zhKT/AE0sSX3nId6eG1/pXXdaY3dWqy3H9OK/idxU8rufcRnHEllMh3YsLPkzndV9nMTUI7uPTP1X+/U8ntOLaaaa7pnw7h4geHlvqsZXulQjQu0m3Ffm1P8AU4tfWlxY3VS1uqUqVam8SjJdinuplVLaR8q1XSMjTLei1ceT8mWAAairAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAKqcJ1KkadOLlOTxFLu2eu/ycvDKltjSIa5q1tF6tcrqj1LPwoPsvqcx/Jb8PY6/rctyanQ6rGyl/YxkuJ1PX7j1rGkoxwl2LzS8RP+9P7fucnr+ptP8NX9/wBipN+hRPPlya7ureWhbdpv7deR+Kk8UYPM393l95y/X/GXUa7lT0Wzhawax8Sr803747It5XQh5nOVY07PLZHa6/yw6pNRS828EDqe4NIsc/adStYNd06ib/Yee9S3Rr+pzlK81S5qKTy49bS/BEXKc6uXNuTfm3k1fi/REmOAvNnfK++tsJtPVqLx6Jv+BTT3ttmq8R1Wkn7pr+BwF089o/sPsYrvgfjZ+huWFD1PQ9DWtJu1/s+o29RvyU0v3l+UlOKcWmn5p5PPVvJxacXJP2Jix1rUbRL7Pd1oJeSk8fgboZ/qjXLG6ex2WpLHcx5zTZoGn72voNRvKca0X3kuGbTpmsWWpQTo1VGf6knh5J9OTXZxvya+hp8khOeSzKXLFRtcefsyxUnh8MmJbnqiJyXOS1Oa7FE5+vH3Fmc/dm2MTYolVSfL55LM5FMpLnlluU+DYo7G1LYTlx3LEnnOWVSeS1OXfBmkZxNW3vtax1+zalFU7iK+Soku/ucM17SLzRr6Vrd03Fp/LLykj0pUlw/Ugd06BZ67YzoV4JVOeieOUyh1bRY5MXZUtp/r/Jb4OfKp9E+36HnkEjuDR7rRr+drcx7P5ZLs0Rxwkoyg3GS2aOjTUluiqlCdWpGnTi5Tk8JLzOobF2nCxhG+voKdeXMU/wBH6GF4d7c+ClqV7TXW/wC7i/I6BFpL0LfBwU0rJ/kdnoGip7ZF6+i/2XYvGEuMFal55LPPGD7GTLjY7qDL6l5eYTXnktqSKsryMdiRGRdTXYq6kWE16lSks9xsSYMvJoqz5FpNFaaPSTGRci+xdjLJZiytSx95i0b48l+LXuVplmMipPs03+Bi4mWxfi/LH7S9TaaWDGg/r+Bdg4pd2jXJBxMyDS7pGm+JmyLfcNjK8s4RhqFNZi1+mvRm2QmX4y+XuR7a1ZFqRWajp1WdTKq1cHk26oVbW4qW9eDhVpycZRfky0dh8Ztoxq0Za/p9NKpD/vEY/pL9Y48Udtbrl0s+J6pp1unZDos+z9V6gAGsrwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAASW2NHutf16z0iyg51rmqoLHl6sjT0N+SRtahTqXu+NTcKdvaxdOhOfZP8ASZuoq8WxRIubkrGplY/t9T0Ns7QtL2Vs+2sIOnb29rSTq1JcJyxy2cy8RPFatcTnp+2nKlS5Urlr55f5V5L3IPxH3tebs1CVhp8pUtLpSwlnHxGvN/wRrtrZ0qMc4UpPu2jonakuiHCOFjD3nZZzJkVUtL2/rO4uKkpVJPLnNttl+lpdNJOcnJ+a7ImFHy7I+OCab4NSUfM2u59jDpWVvDj4Sf1MmnbW+OKUfwK1B+pVGOHjLM1JLyNbm35iNpQlx8GP4CWl288/Jh48mX6aj5vj6mu7w3pYaDT+BQ6bi8ecQzlR+v8AI8ndCEeqXY2U1XXTUa99zL1DT42lL4s7iFOC7/EeEalqG7dOtJOMKnxpL9TsaNru4dV1mu6t7dTkm+IJ4ivoiJKm3ObfuLY6XH0hRX917v5HQ47+tY4/2Scu36X+hl2viJZKabt6tLHZxl2/YcxBpWXanvuSnpeM18J6F2z4k2VzKNCvdRqQ7Jy4kvv7G+ULujdUFWoVI1IS5zFnj+MpRkpRk4tdmmbXs7fOrbfuYtVXWocdVOXbBdYOuyrajct16lffokUt6n9j0nNy9OGWpzfkQ+2NzabuPT1dWVXE8YnSb+aL+n8SRnJZ4kdjRbC2KnB7plLKqVb6ZLkrnJ+halL1Z8cs8ZKJSwb0jzpE5YbRZnL8T7OSZj1ZcN5M0jNR3E5ZTI/U7tWtBzcuWuF6l2vXjThKc3hLls1XUbx3Ndyk2o9kvRGN1igvmb64bkRuCxp6vCf2iOZvtLzIHa2z689YdS8gna0nmLb/ADmbVCn8aqoR5b8/QmqEI0aahF4SX4nLZ2JVfYrJLn9TvPZfTpZMuqz4F/kvQpxpwUIJJJYSRUngpT4/kfU1/wDI2PqcJJcIr6vvGeO5R5n3IJMZIuJlabfYsp8lSb8uDzY3RmXk3nGD7+wtxfK5ZXxjueMkQsRci/vK08fQjdU1Ww0uj8S8uYUl5JvLf3Gja54jy+ajpdBY5XxJ/wAiNdlVVfE+SLm67h4C/uy59F3OndcIrMpKKzgsVtT0+jn4t5Qhj1mkcI1Pcesag27i9qNfqxeF+BFyq1ZLEqk2veTK+eq//MTmb/bxptUVfdv/AL+p6DW5ND6un+lLZv8AzozrXVLC4/ubuhNe0zzZl+rK41q0cdNWax2xJmtapLfmJor9vslP36k19Wv3PT8ZdS+XGPJlak0eftB3rrukyiqd1KtSTy4VOUzqe1N+6VrMI06/+y3PCcZPhv2ZLpzYXPbszp9L9r8POkq5e5L59vzNzpzL0JZMSElLEotNPlNdi9CWF3JDW51O6kuC5c0KdxQnRqxUoTTTXqmebd96JPQtx3Fp04pSk50v8rPS1NdRzfx60RVtIoavSjmdCXTPH6r/AIEDNq6odS7o4r2z05X4njpe9D9PM4mACnPkwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABVShKrVhTgsynJRX1Z6U1au9I2bpOw9IfRTo0Y1dQqJ4cqkuel/Q4Jse2d1umxj0dahUVRr1S5O4dElUnUqtyrVJddRvu3nJOwuN5FBrd23TD7li2oKhSVOOMLz9TIUWl3wEvYqXuid1HNybfLPij75K0l58jj0Gex6pGOx9S5wVdGFnHHufYrnJD751unoWgzrRx9pqZjSXfl939x5K1RW7M6q5WzUIrdtmveIe7Xpalp9lJfaZL5pfqHJ69WpXqyq1Zuc5PLbZVdV6t1cTr15udSby2y0VFtsrJbs7fDxIYsOmPfzYABqJYAAAAABJbf1m90S/hd2dVxcXzHykvc79tHcdtuHTI3VCSVWPFWn5xZ5vJjaeu3WgarC7t5vozipHyki30nVJYVmz+B9yDm4cciO6+JHpFyfqUuSw+SO0TVLTV9Pp3lpUUoTXKz2fmjLqSXKPolc4WRUovdM5mVbi2mfZy9zGqzx37FU58MhddvXRpOlCXzz4eO6Rsk1Bbs9jFtpIw9bvFXqOjTeIx7v1ZDvqzwsvPB9lPnLefqX7Kkpz+LLsuy9Sput3bky507BnlXKqK+pmWFFUafVJLqfL9jLi0/PJjqXL9C5FpIrZbt7s+vYWPDFqjVDsi6u3ft6H1S45LafuVdSPNizjLgudSY8ihPPbB9TZ5sboy2K08FUX68FCfn5HytVp0aLqVZKMI/nNvhL+Ji+OWZ+KordvgvuUYRc5NJLuzSd176p2nXa6X01K3Z1PKP09WQO9d3Vr6rOysJuFsuJSXeZprbby+WUWXqG/u1/mcfq3tJOTdWK9l6/sZN/e3V9XlWuq86s33cmYwBUt79zkJScnu+4AAPAAAAXKFWdGoqlOTTRbAHY6jsTeNWhCnb3knVoPjqb5j+J1azqU7mjGtRmp05LKa7NHm7blVK5dGWcS7HT9j7hlpt0rO6nm1m8LP6D8mdFhzd1PV5o+j+zPtDNRVV73Xbc6fTfCRG7ytaeo7Xv7KUc9dJ8e/f8AgZyqRlFSpvMWsprzQkuqLT7NNGU4dUWjvMuiOTjzh3TR5RqQlTqSpyWJRbT+qKSS3PRVvuC+opYUa0v3kac41sz8/Tj0ycX5AAHhiAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAb54O2qlqtxdyj/AHcOmL9Gzqsm5c55NB8Irbo0etcLDdWo/wBmTe4N55RMpl0wOQ1aTnkv5H1J/gfcFS+ga4N6mVbRQmypHxLkqSPes8ZXHjk4z4p6tLUNwyoQqOVG3XQlnjPn+063qVwrXT69w3/dwb49Ujz3e1ZV7urVm8ynNtsjZFja2L3QqVKcrX5f7LIAIh04AAAAAAAAAAABs2wt0Vtv6glOTlaVHipD09ztlre0b22hc29RTpzWYyXoebTc/DzdUtKuFY3km7Wo8J/qs6PQ9Y/Cy8K1+6+3y/grc7D8VdcO/wCp128uI0KEqsnhJce7NSua861WVWbbbfb0MvVdShduMaUuqkuU15kc8yfDzk6/Iu6+E+CqpqbaSXLFOLq1OnHC7skYdMIqK7Lgx6MFTh7vuVqTxkqpycnt5H0rQ9PWJV1SXvMyE+OD6mWYy445K0+OP2mDidHGReUs9ipSLKfkVJ+55sSoz4LykVJvPcsp8IqT7HmxtUi65qKbk0ljLyc135uipe1pafZVZRto8Taf57/kTniJrE7KwjaUPz66fVJfor+ZzJtttt5bKHU8vZ+FD7nKa9qcm/w0H9f2PgAKU5UAAAAAAAAAAAAy9Hl0alQf+NG21KsXwu5qmiRUtToZ7KSb/E3C5tm4ucFhrui70tN1y2LPA36W0dA8Ntbd3bvTq8s1aazTbfLXp9xuqg8pvhHD9u30tP1WhdReHCaz7rzO321aNehTrQknCcVJP2ZNkj6l7O6g8jHdcnzE83eIlNUt5alFLH9q2a+bH4lvO9tSx5VWjXDmrPiZ8iy//Yn9X+oABgRwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADsfhfS6NqUXhZlOUsm1pNd8EB4YOE9o28U05RzlezNil+c12ZsjZtwcXn7/iJ/UL1yVIoXD7lxfVGXikJo+pevA6eD7FFcVxh9z3xDEg955hti/ecf2bWfw/1OBHoPelLq2pqPfik5Y9eUefDXY92dToe3gy+v8AoAAwLoAAAAAAAAAAAAAAA2naOtOnUjZ3Mm4PiLZt1a4SfRBe7aNF2fo8tT1GLnGSoweZSR02vpFOrS6rZtVYLmDf53uvc6DT82x1+FJ/Q8wYY0s1Rb94j6Fy1iNTmPr5ozIyjJJp5XqiMqJ0m4NNSXDTFOrKm8p8Pui1hbtwztY2OL2ZKqS9UVxePMxKFaNRLGE/TzL6lySFs1uiTCe/Zl9PJ9Uue/BaUipP8TzpJMZl5SKLu4hb0HUk+eyXqylzUYuT4SWW/Q17Ubx3NdtcQjwl/Ei5Vqph82Zyu6UYms06WoUpRqrqm3nPoaRqNlVs6rjJPpfZm90oupNRXLfqZt7ptpdWLoVKafGFL3Oetq8X3vMps3Tfxic4cSX+TloJDWNLuNOruM4t08/LLyI8r2mnszkrK5VycZrZoAA8MAAAAAAAAfUm2kllvhAE1s+2dfUevD6YLv5G6qljhckbtSw+x6d1TS+LU5f09Pw5JZeh1el0+FTz3Z0WBT0U892Q2o0XSn8SKwm/JdmdT8O753u3KXXJ9VFuDy/wNAu6PxaMotLLRsPhhcq10vUviP5aKc39yMspeG9/IvtEv/DZL37NM5Tvir8bdupVM5zXkQpkanW+06jc185+JVlLP1ZjnJye73OCtl1zcvVgAHhgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAdW8N7ydtt23r4+T4kqcuOOHk3eNWFaCqQeYvlNGt+GWn/0p4O6hWtqblX0y/VSpj9Saxkr0m9nbz+HJ5pt/gyPCxSlKK7o5jU6P7rkbHFpvHYuxSSRapybSlHDT5TReUk1lmXXsymaKkXI9y3F89y7F8cHviHmxa1G3jeabcW0lxVpuH3tHm/UKE7W+rW9RYlTm4tY9z0s23wsI494v6LOz1eOpUqeKNwvmaXCkv+snsJ7vYu9Ev6bJVvz/AFNDABsOmAAAAAAAAAAAABnaHpl1q+o0rK0pudSo8ceSPuiaTfaxewtLGhKrUk8cLhHeNj7Sttt2MU4xqXk1/aVMfsXsZwj1Mr8/PhiQ9ZeSImhtqO37CnRpNTTScpr9bzRQq8qTXRLDXZo3S+oRrUJUppOL4z6M0+/s6lpXcJ8p9n6olp9PY5anJm7Otv3u+5XXtKGq0uuLVO5XdpdyBvLSva1XCtBrHZ+T+8mKNWVCoqkPzl3XqiVaoX9suuKkn3T7plpi5Cmul9z65oGoVavV4c3tal+Zpayn1J8oyra5XaquPVGZqOi1KCdSg3Up98eaIp5i2vNPn2LCEmuSynTbjy2kiWjJSinFppn3qZE06s6cm4vj08i7X1BQoN9LVRrheRvd8Ix3kboWp9z5q972t6b5f5z/AIEW+OcIobcpOUm228syLSk6lRZ5iuWUN1rum2/sZreckjK02lhfEksN9kZyXU8cteRTTSSSWODMsaTlLrkvlXP3mMVvwWlNPaKKnpdpc2kqV3RVRTXK9Dn26NoXOnylXsk69ustpd4/zOnKTXZpnybUk4zWU+6fme248LFz3MNQ0ijMhtJbSXZ+Zwlpp4awz4dU17athqHVUjD4NZ/pQ8/qjS9V2nqlk3KEFcU1+lDv+BW24tlflucLm6NlYr5W69Ua+C5Vo1aUumpTnB+jWC2RyqAPqTfZNmfYaNqN5JKlbyUX+lLhHqi5PZGUYyk9orcjzY9taJUqTjdXEMRWHCL8/cndE2nbWbjWvZxr1lyor82P8ydnTiliCXHoW+Jp73U7F9i7w9JnxO5fYxKcOlcfeXMr0Ps+MltvHKL2DaLZx24Lia82UXt/HRdraxOEmql2lRp49+7PnXFd+DV9+XvUrexhL5Y5nJeefch6nalR8yHlZDprlJd2tvzNUAByxzAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB6D/IxvLa41zXdsXri6Oo2mVB+bXf9hd8Qtq3G1dxXGnVYv4ablRqNcTg3w0cp8Ftf/q34maLqkqjp0o3ChVef0ZcM9zeIu1rDem31T6oU7mMeu2r+jfk/VM5vPyv6fmqyXwz7/VcEDNxvFjuu55b0/UJW7VOfzU/TzRM0a9OrFTpSTT8l3X3ENuTR7/b+p1LDUbeVKtB4y1xJeTT80yOpVqtOfVTnKL9mXMbI2RUovdM5+eN39TcITWS7Caya/aaq44jXjn3X8SXtK9Kuk6dRYfk3yYSk0RJVOL5Rmww3hFjXtHtNa0mtZXSWJx+WXnF+T+4yafC4/HBfjx5YRqdmz4NalKEuqPDPN25NEvdC1GdpeU2sP5ZY4kvVEWektx6Jp2u2Ttr6knhfJNL5ov2OObp2JqmlVJ1LaDurZcqUOWl7ruTKr4z4fc6rC1Ou9dMuJGoArqU6lN4nCUX7ooN5aAAAAFUYSl+bFv6IlNN2/qV9JfDt5qL82sHjexjKcYLeT2Ik2TaG0NT3BcxjSpOFDjqqS4SX1N82Z4X9UoXOp5jDv0vvL2OrWGn2dhaxtrSjGjTj2UV5+uTW7Y+RTZmrxgnGrl+pDbR21YbcsFQs6adWX95Va5l7f6EtVWXwufMyZR47YRacV5m2ufO5zFtkrJOU3u2YdSPGPxwYGoWlO5pOMlhrs8dmSs1z2LE1jL/YTYyTXJqW65Ro93bVKFZwqRw1290VWldW8upPKfdM2XVbON1QccJTS4a/calcU50qsqc04yTxgJuEt0WuBm2Y9sbantJE9CpGrFTpvMWvL9xH6lo1C7zOm1Tqd8pcMx7C4lbz5lmm+6/kTUJwnFShJNPnJd496tjz3R910LWsfW6OmzbrS5NK1CxuLGT+PTkor9JdmQtSq6lRyz9F7HUJwp1abp1YxnF8NNZTIPUdqW9ZOpZSVKT56JPKf0fkeZMJzXBMu0iSe9T3+Rp1KLnJRiuX+wlrekqUEvNLln16bWsJtV6TjLsuOPuKottrC4IHS49+5hTjuv4lyXqEHUmoxy8/sRKwiowUY5wizZUfh0+qSxJ/sRkYXc2wjtyXNNPRHd9w8NHxtJnxnxtP6mxGUkG+S3KKeepJplbKWzOJokWatpa1IdNWhTmu+JRT/eR1XQ9KlJv7DRT9oolW28ltvLMvDhLuiuuxqZveUU/sYVLTrKgv7O2pRx5xgk/2F3pjF8Y9S5PuWpYznBthCMeyNHgwh8K2Pj5PmQ8MpS5ZujwapLYpnHPOCxOLWe33mS/My9J0yvqNwqVKHH6Un2SMpNJbkd1ux9MVyRCp5p1a8300aUeqcnxj2OcapdO9v6tw+FJ8L0Rvfijq9raU1t3TJqSi83NReb/Vyc6Oc1DJ8afSuyOZ1WyPieFB79Pd/P8AgAAryqAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPsJOE1OLxKLyme+PAXdlPdXhvp10qilcW8FQrxzypRWOTwMdi/Ja33/Vfei0m9rdOnanim+p8QqeTKXXsF5eI+le9Hlf7MZLdHrbeO19I3TYu21S3UpJf2daOFOD9n/A4NvTwu13QZzr2dN39knlVKccyS913PS3T1JYaafKZUqeFyvxOG0/Vb8N7J7r0ZBtoU+fM8YqhOnNxnGUZJ4aaxgvwUljDw/Y9Sbj2XtrWeqV3p9OFaX+9pfJL9nDOda/4RqClU0jUIyXlCssP8VwdRRrlFySlwystxZxfqjlVK6rU0umpJY7LJW9SuuyqyJ7UdgbptZNvT3VivOnJSz+BFVdv6zQeKumXUWnzmmyyjkUy5UkRXSl3Ri/bLufHx5r7z7GVWon1VJvPk2ZUNJv4r5rSsuf1GZMdKvulpWlZv/I/5HruguzRrfHZEBe6LpV3DFzZU2/1ksMgbzZOjSl/ZOrTz5ZT/AGm/w0PVqj6YafcN/wCRmZQ2Rrldrqt1ST85ySZ6sqMf+RtryLa+0mcmeyNOT4rVcemEV09nadCWP7WpnjGFk7Na+HbU0729TXnGkufxZsOnbb0jTkpUbWM5pfn1MSf8g9Qiuz3NrzrtuZM4/t7YtavKM6GnQpw7/Fqrj/U6PoW2rDTIRnOmq9ZcdUlwvojaJxWMJJJeS7IsTgs9jVLKlNkG66c3yzDnCLb+VIszj7YRmTi02WpRzz5myufmQ5GJKPHYszjyZk4GPNdybXM1NGNNcmPVWcmXOOWWZxJsJBIw5xZF6vp8bmDlGOKiXD9fZk1OJa6FJtMlxkmjKL6XujQa3VSnKFROMk+zNcvt5rStVhb0YqrRT/tl6fQnPFnWrLT6atbeSlfSWPlf5q9zjs5SnJyk25Pu2a3a4P3e51+h+LQ1kRez8j0NpV7a6jZ07q1qqdOaT48v4mW5ZWEzhO09x3ehXScJSnbyfz08/tR2Pb+sWOsWir2taMn5xb5RcYmZG5dL4Z9o0PXK8+HRPixeXr80SdSlTrU+irBTi/JrJHV9EtlNVKDccc9L5WSSzg+p5XJKlBPujpHVCfLXJC1qFWm31ReF5rsWm2uMYNgUMrsmvctVLKjU5ccP1RolS9+A8dvlEHz6cnx580SlXTJrLpTT9mYda0uILMqUml6cox6Wu6I06Jx8jFfDwyiX1K5wl5xaa9UWp54ZnFEKe67nxtlL/aH2KZY/6ZuiiHPg+Sz6FuSbWcFWXnHf2RkULC7rtKlSlJeyNyXmaemU+Ircwm8Ptkpb7KPLZsVrtm8q4dZxpR93lkxp2g2Nnibj8Wa/Sl2X3GMrIxNtWl32vd8I1/RNv3N9JVKuaVHzcly17Ip8Qdz2W1NJel6U4/bascZTy4/4mz5v3flrodKdnp8o1r1rHD4p+5xK/u7i+u6l1dVZVatR5lJlNm5rfuxZSa1qdGFF42K95vu/T5L5/oW61WpWrTq1Zuc5tylJ92ygAqThgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAVU5zp1I1KcnGcXmLXdMpAB7e/Jp8SqO89rQ0zUK8VrFhFQqRb5qQXCkvc67Ptwfm9svcup7T3Dba1pVaVOvQkm0nxNecX7Huzwr39pm/dtUtSspxjcxSjc0G8ypz+noz5/7QaO6Ju+pe6+/yNc4m113nKRh1Y57mbPD58yxOLfkc9CWxFnHcwKlNtr24KHFrPczZxS+pYqxJkLCJOBh1W/T9hjzb8jLnH1eTHqRS9STGx7kaUTFq5aaZjVItP87kzakTHnH2JUJ8GiceDCqpsx5wM2cXz5lmcCXCRHlEwZwXkWZRwzOqRXPGDHqRSJMJmiUeTCqR5x5FqUTLqRRYqR9ngmVzNLiYs4vPsWJruZc48exjzj3J1cjCUTEmnksySMucSzNPlomwluYbGNOOcmob93Ta7dsZLrU7yaap013+rKvEDe9jt2hKhSlGtfSj8tNP836nBdX1G71W/qXt5VlUqzeeX29kSVLZF3pumOxqyxbR/Uo1G9uNQvKl3czc6lR5bZjAGJ1CW3CBmaTqd5pd1G4s60oST5WeH9TDB6m090ZwnKElKL2aOtbX33Z3qhQv2rev2T8mbvbzp14KdOopxfZxeTzcTeg7o1fR5x+z3MpU13pzeU16FlRqMoraxb/M7LS/a+ylKGUupeq7/wAnflwsZKo9znuieJdjWShqVGdCXrHlZNu07XtJvoKdve0mnwsy8yyhkV2fDJHc4etYOWl4Vi39HwyX4PqXHqWoVISWYyi/oXIvPZ5+huLmLUtthOnTkvmpp59UihWNpP8AOoRb9cF6Lzx5lUXhgy8OD7pGP/RdlJLNCP4sLSbFPP2eL/Ey4yazkpuLm2oR6q1zSpr/ABSSPHLpNM66IreSX+C1TsLSm8q2pp/TJlwfSumKUV6JYNW1nfW3tOUlK8Vaov0afJoev+KF/cddLTKEbeD4U5cyIluZXDz3KPM9o9Mwk0pbv0XP8HWtW1rTNJoOvqF3TpxxxFvlnKd6eJtzffEs9Gj8C3fy/Fa+aSNA1G/vNQrute3NSvN+cnkxSruy5WduEcHqvtXlZqddXuQ+Xf8AMqq1J1akqlSbnOTy23lspAIhyoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAANk8Pd561snXYappFw4cpVaTfy1Y+jRrYMZwjOLjJbpg9++FfiJom/dHjc2VaNO8il8e2k8Sg/P7jdGuMH5wbc13VNvapS1LSLypa3NN5UoPv7P1R6q8IPH/SdehS0rdLhp+ovEY184pVH7+hw+qez06m7Mdbx9PNGmcPNHb5x7lia9e2S7Rr0LmhGvb1qdanJZUoSTTLc3yc4k4vZkScfUxKiWeDHnH348jKml3LM+cpIkxkRpRMWa7lice/Jlyj7FqcU88EmEiNKPBhygWakcN8GZOJYqR5ZLhIjyiYVRPlYMeceTMnF+hYnElxkaJRMScFyWZxXqZUl34LU4rHYl1yNbiYVWKwWJpYyZlVRjFttJLzZo+9PELb+3qcqcriN1c84pUnnn3LClSl8KPIY87ZdMFuzYrmrSoUpVa04wpxWXKTwkcl8RPFClb/E0/b8lUq46Z3HlH6Gh7039rW5KsoTqu2tM/LRpvCx7+pqJa119PcvcPSI1vrt5Zdu7mvd3E7i5qyq1ZvMpSeWy0AbS6AAAAAAAAABVTnOnJSpzlCS7OLwykAEpZ7g1m0WKGoVor0bySltvzcdBJK7jPH60cmrg2RtnHs2Sqs7Jq+Cxr7s3WPiTuBLl0X/APqUVPEfcMk+idKD9enJpoMvxFv/ANMk/wBZz9tvGl+ZsdxvfclbP/aM6ef1OCHvNRv7ybnc3daq33zLj8DEBrc5S7sh25V13/km39W2AAYmgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA3nw98U92bLqqNheyuLTPzW1duUH9PQ9B7K/KF2tq9KlQ1yFTSrp4TbXVTb9c90eQwV2XpeNlczjz6ruYSgpdz9D9O1bTNVpKtp+oW11B9nTqJmW48Z5Pz00rWNV0qsqunahc2s49nTqNG+6B43790rpjPUo3tOP6NeOW/vKK72bmn/AGp7/UjTxd+zPZc0kuFyY1RLv+w84ad+UpqUUlqGgUKnq6U2v3k5Z/lG6HUX+1aNdUX/AIZdRE/ouXD/AI/5Ik8Sz0O2T8yxUXmchn+ULtbHFjet/Qi7z8ojTFn7Podefp1TwboaVlb/AAml4Vr8jtkl5MsVY+/J571H8oTVKixZaLb0n6zm2adrXi7vXUnJLUnbU5fo0VjH3k6nSbv+TSEdNsl34PT+q6np2nU3Uvr6hbxXdzmkc63T4yba01Tpaf8AE1CsuPlWI/iectQ1PUNQqOpe3te4k+/XNsxCzp02EPie5Jr0uuPM3ub1u/xQ3LuBzpK4+x2r4VOlxx7s0ecpTk5Tk5Sfdt5ZSCwjGMVskWMK4wW0VsAAZGYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOheEG2dK193ktTouqqTSilLBhOahHqZrtsjVBzl2Rz0HoVeGm0n3tJr/3GH4ZbSaeLWf3VGRPx9XzIX9Tp+Z56B2DdnhZZxsatzolWpGrTi5fCm8qWPJHIakJU5yhNNSi8NMk1XQtW8WS6Miu+PVBlIANpuABXbyjCvTnNdUYyTa9VkAkKu39ZpaatRqadcRtWk/iODxj1Iw9B6lvLbM9m1Z/a6M3O26Y26/OTccdjz6+W2jTTZKzfqWxGxrp2puUdtj4ADcSQAAAAAAAAAAZmi0IXOq21CoswnUSaB7GLk0kYYOxbv2hoNjtyvc0LKMK0IZUl6nHTbbTKp7MsNS0y7TrFXbtu1vwAAaiuAAAKqcJ1JqFOEpyfZRWWZFXT76lDrqWdeMfVwZ1/wz23ZWOj0b64pRnc1oqblNZ6V6FzVd67ajUuLGqnNxUov5OG/QmxxF0KU5bbnUQ9nIQxo3ZVyg5LdI43Y2F5fTcLS2qVpRWWoLJauaFa3rSo16cqdSLw4yXKOkeGmv6PaVL6Fy4286tWU4zf6vp7GueJmo2Gp7jlXsMOCgoyl6tGmVUVWpqXPoVt2Bjwwo5EbU5t8x/7yasADQVIAABmadpeoaj1fYrWpX6fzuldjHuaFa2rSo16cqdSPeMlho6b4Ta7pFlpNS0uq8LespuTlPCUl5GreJmpWGqbklXsEnBQUZTX6T9SROqKqU1Ll+Rb5GBj14MMiNu833j6Grg3LZOyo7i06pdyu5UeifRhRzkg916R/QesTsPiOp0xUlJ+5rlVOMFNrhkOzAvqojkSjtGXZkSADWRAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAdV8Bp9H2/nGWv4HKjong/cfA+184zL+RhZX4kXH1Ieof+vIkfG7UL611KzVrdVaUJU84hJpN55OfUdd1uNSMqWo3XUnx0zZ2bWb3RW6UtW+yOWPk+Kk2l6owKOqbUpTcqX9HOSeepRTxz9DGFfRHp2K/FzOmqMehs23Zd9dXW17Ovqq6a8qeanUsPHqzzvuOVOeu3sqWOh1pNfidm1bUK2oaNWo6fexpTqxxCpFZWPQ41Q06s9ep2FxFqbq9Mvfnk1Y9DrlKT8zPTWt5zfHy9DYNk7IuNbirq7m7e08n5yN8h4fbWowVOo5OfZ9VRZf0LuoXtew0ScNMpRqVqdPppxXZPj938Dmd1p26rq5d1W+NKrnOevlGThZN99jyNtuU3LxOhIn93+HTs7are6TUlUhTXVKlLukc8UX1qLynnDO07Bv9WekTttZpvrpvphKfLlHBzLe1lSsd1XFGgkqcpqcUvLPJsrU0tpG/CyZynKmb3a8zfb3w90Gloc7unVrOqqDqJOfGVHODmm3LOlqGtWtnWz8OrNRlg7Re3EZbbrRz/8Aatd/8JyDZb6dz2MvSohCE4p9TPMK+c65uT3aN917w60/7AlpDqO664p/EmsJZ5f4EtoPh3oNrQSvaTvK7XLk2ln6GRuDV5aVpNe7SzKEflT9TktXdOu1L37W9RrKakmkpYSx5Gvw7Gtuoj4zysmD2lsjom7PDvTKlrUraVGVvWgsqGcxft6nJKlOdOrKlJNSi8Ne53fbGuy1bQ7a5uOlVZRxPyy1lZ+85bd2MLjf9a2XSqf2jL+mUZ1RnFbSNuDk2bzha93EntjeH1O/t4X2s1J06UuYUovDa9zca+wtqVKHwY2jpza4lGXzFrcGtf0Vo9WtSWZU4Ygvu4ORXG4tZr3LuJ6hX6288Sxg1uu2T332MKfxOW3NT6UdM03ww0mi69S+up1oOWKUIvEorzz5Gk+JWh6foep0KGnqahUpuUlJ55N32FuO41XS39qn1V6T6XJ937mq+L0/iatay8/hP95lXG1S3k+DLGtveT0WPsaOSW2f/H7P/wDIiNJHbTxrto//AFP4EmPdF5T/AOSP1R2/f8lPaF124gjh237SnfavQta2eicsPDOz7xqqptS8jnP9mjkOzv8AzHZ/50WGXHe6KfyOu9pXG3Uqk+2y/U3bV/Dy1dmnpjn8brSl1y4UfNkhpfh3okKMY3Uq1eq1y1LBI7l1aWmaTXuYLM4xfT5/9fQ5PLcesu8+0/bqyl1dWOrg25Kx6J7OO5J1P+k6bkLenqbXbyX8m5bu2Ba29lO60mc801mUJPOUa9sHQLPXL6vQvak6fw1lKLwzpulak9R0KlWm8urR+bP0OOXle403VbmNpXnRfVjMXhmnKqrqlGaXDK/V8fCxcirIrhvCS3cT0BbWkLfT6drSclCEOiLb5wlg5zrexNOoWt5efa6kqkIymk354ybdt68q1Ns206tWUqroZcm+exxrVNU1GV5Xpyvazg5STi5cNEnLnXGuLlHfcu/aDPwvAq66urdcc/Dwie2Dtiw121uZXU5xlTn0pxb7YyRW99JttG1j7JaycodCeW+cm1+EU+ixu22/7z+BA+KLT3K2v+GiJZVBYsZpcnO5WLRDSKrYxXW3y/PzJzZ2ytK1bQaF7cTq/FqJ5xLhc+hd0jw1i724nqlZ07eFRqnThLmUc8PJN+Hlf4W0rOKxnDz+Jpu/91X9fWKlpaV50aNBuLUX+c/M2yhTXVGcl/JaXUaZi4FGRbXvJpcLze3mbZfeHmgyo9NF1acmvll1HL9xaTcaNqlSyrp/K/ll+svU3fwv1++ubqtYXleVWCh1wcuWueS34x0oTdjeLHU803+8wurrnR4sFsRNSowsnT1l48Ohp7NGF4f7VsNe0+vcXdSpCVOp0rpeM8GLq23bG03nQ0inOboTjFybfPJsXhLUjT0O59XW/gjW/EivOG7HWpTcZqnFpry7idcI48Z7c7mi/Hxq9Mpu6F1b8/PudY2rpNpoenO0tJSnCUnJyb5zwRO4tn6Vq+pTvbqpONSUcY68YS+8wPCu+ubrRazua86rjV46n24NU8S7+8o7pqU6N1UjFUo8KXHmSrrK1RGTjw/Ivs/UMRaZVJ07xfZen3MnaO1tG1a8v7OvUq/FtqjUXGXeOcIid/bdp6BqFONu5St6kflb9TH2Xq9XTNw0riU301ZYqtvumzo/iFYQ1fbsp0sOpRXxItLuQoVxtpbiuUUGPi4+Zps5QjtZB7/b/v6HHrelKvXhRgm5Tkkkjo+o7K0aw0Cd7XdT4sKSk/meM4Nd8NtN+26/GtNL4dv8zyvM2Lxa1VwtqWm05c1H1Tw/L/r95jVXCNMrJr6GvAxaa8C3Kvjv5R+vqc1ljqeFhZ4PgBDOeAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABuXh1NwjXa85fyNNNh2jqNvYqpGvPpUpZ/d/I3Y/T4i6uxGy4udMkluSXiL8W4rWzjCcsR4ws+pqP2e4/wCDU/5Wb7LcOnNY+NlfQpW4NOX+9/8A5Jc8eqUm1NIiUXWVVqHhvgubFo3lHSpK66oxcswjJ8pELuK4hbbuo112g1nnHOMfyM7UN0WkKclb5lPy8jTb24qXVzOvUbcpM1ZCqhFRg92e41FkrZWzW250661C4enzq2aU6jhmKlz6eRqU936xCbhOnSUl5OHJRoG4ZW0FQum5Rzw+OPvJl6tpNVdbhCTb7uCz+Jn0V2JOMtjVCjwW1OG6MelubcatPtCtqTg35xeTWdV1C41PUvtV0kqraTwie1PcFtCjKlbR65NYy12NV6263XJ8uWWaL1GLSjLcmYtSW8ujpOp3F7J6VUgpPHwmn+Bz7aUuncNnL0qJk1U1y0lYSgqmKko4xj8TW9Jrq2v6VZvHS8m3I8Prj0vg04lMoVzTXc6VvyvCptu5Saz8uPxOVG269rNtd6XUo06uXLyawaka8ro6/c7GzArddTTXmdD2ndypaNRgnjDf7zXrq7+zbwnctrDny3wXtE1Wyt7GNOvOSlH0WfMg9XuI3Oo1a9N/LJ8G2/w1VBxfJhRQ1dNtcM6PrEFqmk1aMJ81I5XPBzmtpV/Sr/Bla1OrywuGSmjbgq2lJU7iDlS8mSdTclqodSzLHllZPXGi2KblszGmF2PvGK3RMbFs5aXYTdbCq1Wm16IgvE+p8TU7ZrypfxM3Q9YrXkqspQjGkn8vHJC75rxr31Jp5xDBndVXHHUoGvHjP8U5S7mumft941m2fpL+DMAydMrRt7+lWn2i3n8Cujw0XMHtJM6zrtw6mh3UG+9M5rs3/wAxWv8AmNi1PcdjV02dOlW6pSjjGMPJqehXUbPVKNxN4UWWOXZXK6Li+OC31DMjdlQsT4W36nSN/TUtvVUnl/6M5SbluXXra70uVvTqxm5d0n7GmmrPnCd28HujVq+THJyXZF7rY6ztKo/6u2iXboOaa/8A+M3P+c2vQtxWVpo1GhOolUpwSSz3eDTtRrK4vatZdpyyZ5dkJVQUXvsZahlRupqinvsv9I6toV7GGg29NvtRx+w5TqX/AH+v/nZtNjr1tS0yFNyj8SMMYcvbBqd1UVW4qVF2lLIzbIShBRe+yGpZavrrinvsv2N88LpqOnXS9an8EQviRJy15N/8NFO0NXoafb1YVpqPVLK5x5Iwd16hT1LU/j0/zVHHfJ7bbB4kYJ8+hnkZcJ6fXSnyn2/M6FseXTty0T7dP8zm25HnXr1/+tL95s+3dyWlno1G2qSxUprGMrk1HVK6udRr149qk3JHmVZCVEFF7tDPy43YtVae7j+xPeHFT4WuTl/6L/eiW8TqvxdPtHnP9q/3Gr7YvadhqDrVMYcMd8eaMzder0tRpUaVLlQl1Zz7YELILEcd+d+xhDKitPdO/O/Y2PwyljSa6z/vf4I17xEbe45Z/wCFH+JkbM1q102zqUriWG59S5Xp7kXuy/p6lqzuaXboUe/pk9ttg8WME+T2/KjLBhUnyvI3LwsuI0tIuE2v73P7EQPiJRuLncjq06FScZ04pNRym+SN23rU9MqOEsulLuvQ2b+sunzj81RqXv8AzNsJVX46rlLZo3LJrycOGPOW3SaHKM6NVqScZwfb0Z1nZ+prUtBhGs05Qj0ST81jucy126o3mozuKMWlJc8d36/hgmfD68qUNRlRX93NckbDmoXdPdPg06RlfhsnpXMZcP8A0bpoWnQ0WF3VcoYqVJTyvKPdI5vui/nqOs1685dST6Y/RG8bv1FWmlVFF/NUzFHMzbqHTW1THsjfrORFKGNVxGPP3YABWlCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD7HHUurtnk+AA3Cwp6Td6fCi4wTxzl8/U+/1e05fNmWF/i/6RqEJzg8xk0XHdXDeXWn+JYRy6ml117tEN40030z2NtubqzsKPw6c4JrskanfXErm4dR59slqc5zeZSbKTTkZUrtltsl5GyjHVXO+7YABFJAAAAAAAAAAAAAAAAAAAAAAAAAAABPbSt7CrVqfbFCfy8RkzZLelpmmwnOh8Om3y2pZZz6MpReYtp+xXOtVmsSqSa+pOx8uNMfgTfqSqclVLiPPqSe5dT/pC5UYSbpQ7fUiACJZN2Scpd2R5zc5OUu7AAMDEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//2Q==" alt="Being Infinity logo"></div>
+        <div class="brand-text">
+          <div class="org">Being Infinity</div>
+          <h1>DP Bootcamp Leaderboard</h1>
+        </div>
+      </div>
+      <div class="controls">
+        <div class="search-box">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input id="searchInput" type="text" placeholder="Search name, username or college…">
+        </div>
+        <button class="theme-toggle" id="themeToggle" aria-label="Toggle color theme">
+          <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="hero-line">
+      <div class="eyebrow"><span class="dot"></span>Live standings · updates when the data file is refreshed</div>
+      <h2>Who's solving their way to the top.</h2>
+      <p>Every subproblem solved — in live sessions, the mentor contest, and self-paced chapters — adds up to one combined score. Tap any row to see the full breakdown.</p>
+      <div class="meta-row">
+        <div class="meta-pill"><span class="sw" style="background:var(--mint)"></span>Last updated: <b id="lastUpdated">—</b></div>
+        <div class="meta-pill"><span class="sw" style="background:var(--violet)"></span><b id="participantCount">0</b> participants</div>
+        <div class="meta-pill"><span class="sw" style="background:var(--gold)"></span>Avg. score: <b id="avgScore">0</b></div>
+      </div>
+    </div>
+  </header>
+
+  <section class="podium-section">
+    <div class="section-title"><h3>Top performers</h3></div>
+    <div class="podium-grid" id="podiumGrid"></div>
+  </section>
+
+  <section class="board-section">
+    <div class="section-title">
+      <h3>Full standings</h3>
+      <span class="sub" id="visibleCount"></span>
+    </div>
+    <div class="board-card">
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th data-sort="rank" class="sortable active">Rank <span class="arrow">▾</span></th>
+              <th>Participant</th>
+              <th data-sort="combined" class="sortable">Combined Score <span class="arrow">▾</span></th>
+              <th data-sort="attendance" class="sortable col-hide-sm">Attendance <span class="arrow">▾</span></th>
+              <th data-sort="sessionProblems" class="sortable">Session Solved <span class="arrow">▾</span></th>
+              <th data-sort="contest" class="sortable wrap-head" title="Master Contest Solved Count">Master Contest Solved <span class="arrow">▾</span></th>
+              <th data-sort="chapters" class="sortable col-hide-sm wrap-head" title="Chapter Solved Count">Chapter Solved Count <span class="arrow">▾</span></th>
+              <th style="width:30px"></th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+      <div class="empty-state" id="emptyState" style="display:none;">No participants match your search.</div>
+    </div>
+  </section>
+
+  <div class="legend-card">
+    <h4>How the combined score works</h4>
+    <div class="legend-bars" id="legendBars"></div>
+  </div>
+
+  <footer class="page-footer">
+    Being Infinity · DP Bootcamp — scores recompute automatically from the data embedded in this file.
+  </footer>
+
+</div>
+
+<script id="bootcamp-data" type="application/json">
+{
+  "meta": {
+    "title": "DP Bootcamp Leaderboard",
+    "subtitle": "Being Infinity",
+    "last_updated": "18 Jun 2026",
+    "weights": {
+      "attendance": 0.15,
+      "sessionProblems": 0.3,
+      "contest": 0.35,
+      "chapters": 0.2
+    }
+  },
+  "participants": [
+    {
+      "name": "TVS Brahmani",
+      "email": "brahmanitvs@gmail.com",
+      "username": "24251a6796-venkata_sai_br",
+      "college": "(GNITS) G. Narayanamma Institute of Technology and Science, Hyderabad.",
+      "sessions": [
+        {
+          "label": "Session 1",
+          "time_seconds": 5140,
+          "time_display": "1h 25m",
+          "problems_solved": 3,
+          "max_problems": 6
+        },
+        {
+          "label": "Session 2",
+          "time_seconds": 6942,
+          "time_display": "1h 55m",
+          "problems_solved": 1,
+          "max_problems": 3
+        },
+        {
+          "label": "Session 3",
+          "time_seconds": 0,
+          "time_display": "0m",
+          "problems_solved": 0,
+          "max_problems": 3
+        }
+      ],
+      "sessions_attended": 2,
+      "total_sessions": 3,
+      "session_problems_solved": 4,
+      "session_problems_max": 12,
+      "contest_solved": 0,
+      "contest_score": 0,
+      "contest_accuracy": 0,
+      "contest_last_accepted": "NA",
+      "chapter_score": 55,
+      "chapters_problems_solved": 4,
+      "chapter_breakdown": [
+        {
+          "label": "Recursion Practice",
+          "solved": 3,
+          "max": 6
+        },
+        {
+          "label": "DP Practice (Ch.3)",
+          "solved": 1,
+          "max": 3
+        },
+        {
+          "label": "DP Practice (Ch.4)",
+          "solved": 0,
+          "max": 3
+        }
+      ]
+    },
+    {
+      "name": "Saiteja K",
+      "email": "saiteja.gre@gmail.com",
+      "username": "manitejak",
+      "college": null,
+      "sessions": [
+        {
+          "label": "Session 1",
+          "time_seconds": 928,
+          "time_display": "15m",
+          "problems_solved": 0,
+          "max_problems": 6
+        },
+        {
+          "label": "Session 2",
+          "time_seconds": 6859,
+          "time_display": "1h 54m",
+          "problems_solved": 0,
+          "max_problems": 3
+        },
+        {
+          "label": "Session 3",
+          "time_seconds": 0,
+          "time_display": "0m",
+          "problems_solved": 0,
+          "max_problems": 3
+        }
+      ],
+      "sessions_attended": 2,
+      "total_sessions": 3,
+      "session_problems_solved": 0,
+      "session_problems_max": 12,
+      "contest_solved": 0,
+      "contest_score": 0,
+      "contest_accuracy": 0,
+      "contest_last_accepted": "NA",
+      "chapter_score": 0,
+      "chapters_problems_solved": 0,
+      "chapter_breakdown": [
+        {
+          "label": "Recursion Practice",
+          "solved": 0,
+          "max": 6
+        },
+        {
+          "label": "DP Practice (Ch.3)",
+          "solved": 0,
+          "max": 3
+        },
+        {
+          "label": "DP Practice (Ch.4)",
+          "solved": 0,
+          "max": 3
+        }
+      ]
+    },
+    {
+      "name": "Joshua Juan",
+      "email": "joshuajuan0010@gmail.com",
+      "username": "jj0010",
+      "college": "(CMRCET) CMR College of Engineering & Technology, Hyderabad.",
+      "sessions": [
+        {
+          "label": "Session 1",
+          "time_seconds": 5403,
+          "time_display": "1h 30m",
+          "problems_solved": 6,
+          "max_problems": 6
+        },
+        {
+          "label": "Session 2",
+          "time_seconds": 7223,
+          "time_display": "2h 0m",
+          "problems_solved": 3,
+          "max_problems": 3
+        },
+        {
+          "label": "Session 3",
+          "time_seconds": 7484,
+          "time_display": "2h 4m",
+          "problems_solved": 0,
+          "max_problems": 3
+        }
+      ],
+      "sessions_attended": 3,
+      "total_sessions": 3,
+      "session_problems_solved": 9,
+      "session_problems_max": 12,
+      "contest_solved": 1,
+      "contest_score": 15,
+      "contest_accuracy": 50,
+      "contest_last_accepted": "11 hours ago",
+      "chapter_score": 145,
+      "chapters_problems_solved": 9,
+      "chapter_breakdown": [
+        {
+          "label": "Recursion Practice",
+          "solved": 6,
+          "max": 6
+        },
+        {
+          "label": "DP Practice (Ch.3)",
+          "solved": 3,
+          "max": 3
+        },
+        {
+          "label": "DP Practice (Ch.4)",
+          "solved": 0,
+          "max": 3
+        }
+      ]
+    },
+    {
+      "name": "Srilekha Nampelli",
+      "email": "srilekhanampelli3@gmail.com",
+      "username": "srilekha_n",
+      "college": "(KLH) Koneru Lakshmaiah University, Aziz Nagar, Hyderabad.",
+      "sessions": [
+        {
+          "label": "Session 1",
+          "time_seconds": 5556,
+          "time_display": "1h 32m",
+          "problems_solved": 6,
+          "max_problems": 6
+        },
+        {
+          "label": "Session 2",
+          "time_seconds": 6861,
+          "time_display": "1h 54m",
+          "problems_solved": 3,
+          "max_problems": 3
+        },
+        {
+          "label": "Session 3",
+          "time_seconds": 7169,
+          "time_display": "1h 59m",
+          "problems_solved": 0,
+          "max_problems": 3
+        }
+      ],
+      "sessions_attended": 3,
+      "total_sessions": 3,
+      "session_problems_solved": 9,
+      "session_problems_max": 12,
+      "contest_solved": 1,
+      "contest_score": 15,
+      "contest_accuracy": 100,
+      "contest_last_accepted": "11 hours ago",
+      "chapter_score": 145,
+      "chapters_problems_solved": 9,
+      "chapter_breakdown": [
+        {
+          "label": "Recursion Practice",
+          "solved": 6,
+          "max": 6
+        },
+        {
+          "label": "DP Practice (Ch.3)",
+          "solved": 3,
+          "max": 3
+        },
+        {
+          "label": "DP Practice (Ch.4)",
+          "solved": 0,
+          "max": 3
+        }
+      ]
+    },
+    {
+      "name": "nagaraju saraswathi",
+      "email": "snagaraju119@gmail.com",
+      "username": "snagaraju119",
+      "college": null,
+      "sessions": [
+        {
+          "label": "Session 1",
+          "time_seconds": 4977,
+          "time_display": "1h 22m",
+          "problems_solved": 6,
+          "max_problems": 6
+        },
+        {
+          "label": "Session 2",
+          "time_seconds": 7728,
+          "time_display": "2h 8m",
+          "problems_solved": 2,
+          "max_problems": 3
+        },
+        {
+          "label": "Session 3",
+          "time_seconds": 7670,
+          "time_display": "2h 7m",
+          "problems_solved": 0,
+          "max_problems": 3
+        }
+      ],
+      "sessions_attended": 3,
+      "total_sessions": 3,
+      "session_problems_solved": 8,
+      "session_problems_max": 12,
+      "contest_solved": 0,
+      "contest_score": 0,
+      "contest_accuracy": 0,
+      "contest_last_accepted": "NA",
+      "chapter_score": 120,
+      "chapters_problems_solved": 8,
+      "chapter_breakdown": [
+        {
+          "label": "Recursion Practice",
+          "solved": 6,
+          "max": 6
+        },
+        {
+          "label": "DP Practice (Ch.3)",
+          "solved": 2,
+          "max": 3
+        },
+        {
+          "label": "DP Practice (Ch.4)",
+          "solved": 0,
+          "max": 3
+        }
+      ]
+    },
+    {
+      "name": "Meduri Ravindra",
+      "email": "nagavenkat6070@gmail.com",
+      "username": "nagavenkat6070",
+      "college": "University of Texas At Arlington",
+      "sessions": [
+        {
+          "label": "Session 1",
+          "time_seconds": 157,
+          "time_display": "2m",
+          "problems_solved": 0,
+          "max_problems": 6
+        },
+        {
+          "label": "Session 2",
+          "time_seconds": 0,
+          "time_display": "0m",
+          "problems_solved": 0,
+          "max_problems": 3
+        },
+        {
+          "label": "Session 3",
+          "time_seconds": 0,
+          "time_display": "0m",
+          "problems_solved": 0,
+          "max_problems": 3
+        }
+      ],
+      "sessions_attended": 1,
+      "total_sessions": 3,
+      "session_problems_solved": 0,
+      "session_problems_max": 12,
+      "contest_solved": 0,
+      "contest_score": 0,
+      "contest_accuracy": 0,
+      "contest_last_accepted": "NA",
+      "chapter_score": 0,
+      "chapters_problems_solved": 0,
+      "chapter_breakdown": [
+        {
+          "label": "Recursion Practice",
+          "solved": 0,
+          "max": 6
+        },
+        {
+          "label": "DP Practice (Ch.3)",
+          "solved": 0,
+          "max": 3
+        },
+        {
+          "label": "DP Practice (Ch.4)",
+          "solved": 0,
+          "max": 3
+        }
+      ]
+    },
+    {
+      "name": "Priyanka akula",
+      "email": "priyankaakula.dev@gmail.com",
+      "username": "priyankaakula",
+      "college": "(JNTUHCEH) - Jawaharlal Nehru Technological University, Hyderabad",
+      "sessions": [
+        {
+          "label": "Session 1",
+          "time_seconds": 5275,
+          "time_display": "1h 27m",
+          "problems_solved": 4,
+          "max_problems": 6
+        },
+        {
+          "label": "Session 2",
+          "time_seconds": 6401,
+          "time_display": "1h 46m",
+          "problems_solved": 0,
+          "max_problems": 3
+        },
+        {
+          "label": "Session 3",
+          "time_seconds": 4114,
+          "time_display": "1h 8m",
+          "problems_solved": 0,
+          "max_problems": 3
+        }
+      ],
+      "sessions_attended": 3,
+      "total_sessions": 3,
+      "session_problems_solved": 4,
+      "session_problems_max": 12,
+      "contest_solved": 0,
+      "contest_score": 0,
+      "contest_accuracy": 0,
+      "contest_last_accepted": "NA",
+      "chapter_score": 60,
+      "chapters_problems_solved": 4,
+      "chapter_breakdown": [
+        {
+          "label": "Recursion Practice",
+          "solved": 4,
+          "max": 6
+        },
+        {
+          "label": "DP Practice (Ch.3)",
+          "solved": 0,
+          "max": 3
+        },
+        {
+          "label": "DP Practice (Ch.4)",
+          "solved": 0,
+          "max": 3
+        }
+      ]
+    },
+    {
+      "name": "Koti Harshini",
+      "email": "kharshinishetty2006@gmail.com",
+      "username": "harshini_1234",
+      "college": "Sastra Deemed University",
+      "sessions": [
+        {
+          "label": "Session 1",
+          "time_seconds": 5484,
+          "time_display": "1h 31m",
+          "problems_solved": 6,
+          "max_problems": 6
+        },
+        {
+          "label": "Session 2",
+          "time_seconds": 6746,
+          "time_display": "1h 52m",
+          "problems_solved": 1,
+          "max_problems": 3
+        },
+        {
+          "label": "Session 3",
+          "time_seconds": 7752,
+          "time_display": "2h 9m",
+          "problems_solved": 0,
+          "max_problems": 3
+        }
+      ],
+      "sessions_attended": 3,
+      "total_sessions": 3,
+      "session_problems_solved": 7,
+      "session_problems_max": 12,
+      "contest_solved": 1,
+      "contest_score": 15,
+      "contest_accuracy": 100,
+      "contest_last_accepted": "11 hours ago",
+      "chapter_score": 100,
+      "chapters_problems_solved": 7,
+      "chapter_breakdown": [
+        {
+          "label": "Recursion Practice",
+          "solved": 6,
+          "max": 6
+        },
+        {
+          "label": "DP Practice (Ch.3)",
+          "solved": 1,
+          "max": 3
+        },
+        {
+          "label": "DP Practice (Ch.4)",
+          "solved": 0,
+          "max": 3
+        }
+      ]
+    },
+    {
+      "name": "DHANVANTH BALAJI -IIITK",
+      "email": "dhanvanthbalaji24bcs12@iiitkottayam.ac.in",
+      "username": "2024bcs0012-dhanvanth",
+      "college": "(IIIT-KOTTAYAM) - Indian Institute of Information Technology, Kottayam, Kerala",
+      "sessions": [
+        {
+          "label": "Session 1",
+          "time_seconds": 5706,
+          "time_display": "1h 35m",
+          "problems_solved": 6,
+          "max_problems": 6
+        },
+        {
+          "label": "Session 2",
+          "time_seconds": 6856,
+          "time_display": "1h 54m",
+          "problems_solved": 0,
+          "max_problems": 3
+        },
+        {
+          "label": "Session 3",
+          "time_seconds": 0,
+          "time_display": "0m",
+          "problems_solved": 0,
+          "max_problems": 3
+        }
+      ],
+      "sessions_attended": 2,
+      "total_sessions": 3,
+      "session_problems_solved": 6,
+      "session_problems_max": 12,
+      "contest_solved": 0,
+      "contest_score": 0,
+      "contest_accuracy": 0,
+      "contest_last_accepted": "NA",
+      "chapter_score": 90,
+      "chapters_problems_solved": 6,
+      "chapter_breakdown": [
+        {
+          "label": "Recursion Practice",
+          "solved": 6,
+          "max": 6
+        },
+        {
+          "label": "DP Practice (Ch.3)",
+          "solved": 0,
+          "max": 3
+        },
+        {
+          "label": "DP Practice (Ch.4)",
+          "solved": 0,
+          "max": 3
+        }
+      ]
+    },
+    {
+      "name": "Kashyap",
+      "email": "kasyapchitturu@gmail.com",
+      "username": "kasyapch",
+      "college": null,
+      "sessions": [
+        {
+          "label": "Session 1",
+          "time_seconds": 0,
+          "time_display": "0m",
+          "problems_solved": 0,
+          "max_problems": 6
+        },
+        {
+          "label": "Session 2",
+          "time_seconds": 0,
+          "time_display": "0m",
+          "problems_solved": 0,
+          "max_problems": 3
+        },
+        {
+          "label": "Session 3",
+          "time_seconds": 0,
+          "time_display": "0m",
+          "problems_solved": 0,
+          "max_problems": 3
+        }
+      ],
+      "sessions_attended": 0,
+      "total_sessions": 3,
+      "session_problems_solved": 0,
+      "session_problems_max": 12,
+      "contest_solved": 0,
+      "contest_score": 0,
+      "contest_accuracy": 0,
+      "contest_last_accepted": "NA",
+      "chapter_score": 0,
+      "chapters_problems_solved": 0,
+      "chapter_breakdown": [
+        {
+          "label": "Recursion Practice",
+          "solved": 0,
+          "max": 6
+        },
+        {
+          "label": "DP Practice (Ch.3)",
+          "solved": 0,
+          "max": 3
+        },
+        {
+          "label": "DP Practice (Ch.4)",
+          "solved": 0,
+          "max": 3
+        }
+      ]
+    },
+    {
+      "name": "Rohan",
+      "email": "rohanj6706@gmail.com",
+      "username": "rohan_j",
+      "college": null,
+      "sessions": [
+        {
+          "label": "Session 1",
+          "time_seconds": 5272,
+          "time_display": "1h 27m",
+          "problems_solved": 4,
+          "max_problems": 6
+        },
+        {
+          "label": "Session 2",
+          "time_seconds": 6846,
+          "time_display": "1h 54m",
+          "problems_solved": 2,
+          "max_problems": 3
+        },
+        {
+          "label": "Session 3",
+          "time_seconds": 7497,
+          "time_display": "2h 4m",
+          "problems_solved": 0,
+          "max_problems": 3
+        }
+      ],
+      "sessions_attended": 3,
+      "total_sessions": 3,
+      "session_problems_solved": 6,
+      "session_problems_max": 12,
+      "contest_solved": 0,
+      "contest_score": 0,
+      "contest_accuracy": 0,
+      "contest_last_accepted": "NA",
+      "chapter_score": 90,
+      "chapters_problems_solved": 6,
+      "chapter_breakdown": [
+        {
+          "label": "Recursion Practice",
+          "solved": 4,
+          "max": 6
+        },
+        {
+          "label": "DP Practice (Ch.3)",
+          "solved": 2,
+          "max": 3
+        },
+        {
+          "label": "DP Practice (Ch.4)",
+          "solved": 0,
+          "max": 3
+        }
+      ]
+    },
+    {
+      "name": "Bhanu Teja",
+      "email": "bhanutejachekuri@gmail.com",
+      "username": "23wh1a0245-bhanu_teja",
+      "college": "(BVRITH) - BVRIT Hyderabad College of Engineering for Women, Hyderabad, Telangana",
+      "sessions": [
+        {
+          "label": "Session 1",
+          "time_seconds": 5265,
+          "time_display": "1h 27m",
+          "problems_solved": 6,
+          "max_problems": 6
+        },
+        {
+          "label": "Session 2",
+          "time_seconds": 6904,
+          "time_display": "1h 55m",
+          "problems_solved": 2,
+          "max_problems": 3
+        },
+        {
+          "label": "Session 3",
+          "time_seconds": 7581,
+          "time_display": "2h 6m",
+          "problems_solved": 0,
+          "max_problems": 3
+        }
+      ],
+      "sessions_attended": 3,
+      "total_sessions": 3,
+      "session_problems_solved": 8,
+      "session_problems_max": 12,
+      "contest_solved": 4,
+      "contest_score": 70,
+      "contest_accuracy": 50,
+      "contest_last_accepted": "18 hours ago",
+      "chapter_score": 125,
+      "chapters_problems_solved": 8,
+      "chapter_breakdown": [
+        {
+          "label": "Recursion Practice",
+          "solved": 6,
+          "max": 6
+        },
+        {
+          "label": "DP Practice (Ch.3)",
+          "solved": 2,
+          "max": 3
+        },
+        {
+          "label": "DP Practice (Ch.4)",
+          "solved": 0,
+          "max": 3
+        }
+      ]
+    },
+    {
+      "name": "HARDIK PRAJAPATI",
+      "email": "hardik2college@gmail.com",
+      "username": "hardik-prajapati",
+      "college": "(NITW) - National Institute of Technology, Warangal, Telangana",
+      "sessions": [
+        {
+          "label": "Session 1",
+          "time_seconds": 5179,
+          "time_display": "1h 26m",
+          "problems_solved": 4,
+          "max_problems": 6
+        },
+        {
+          "label": "Session 2",
+          "time_seconds": 6991,
+          "time_display": "1h 56m",
+          "problems_solved": 0,
+          "max_problems": 3
+        },
+        {
+          "label": "Session 3",
+          "time_seconds": 6907,
+          "time_display": "1h 55m",
+          "problems_solved": 0,
+          "max_problems": 3
+        }
+      ],
+      "sessions_attended": 3,
+      "total_sessions": 3,
+      "session_problems_solved": 4,
+      "session_problems_max": 12,
+      "contest_solved": 0,
+      "contest_score": 0,
+      "contest_accuracy": 0,
+      "contest_last_accepted": "NA",
+      "chapter_score": 60,
+      "chapters_problems_solved": 4,
+      "chapter_breakdown": [
+        {
+          "label": "Recursion Practice",
+          "solved": 4,
+          "max": 6
+        },
+        {
+          "label": "DP Practice (Ch.3)",
+          "solved": 0,
+          "max": 3
+        },
+        {
+          "label": "DP Practice (Ch.4)",
+          "solved": 0,
+          "max": 3
+        }
+      ]
+    },
+    {
+      "name": "Manasa Mummadi",
+      "email": "manasamummadi2@gmail.com",
+      "username": "manasa_mummadi",
+      "college": null,
+      "sessions": [
+        {
+          "label": "Session 1",
+          "time_seconds": 5318,
+          "time_display": "1h 28m",
+          "problems_solved": 0,
+          "max_problems": 6
+        },
+        {
+          "label": "Session 2",
+          "time_seconds": 1363,
+          "time_display": "22m",
+          "problems_solved": 0,
+          "max_problems": 3
+        },
+        {
+          "label": "Session 3",
+          "time_seconds": 6125,
+          "time_display": "1h 42m",
+          "problems_solved": 0,
+          "max_problems": 3
+        }
+      ],
+      "sessions_attended": 3,
+      "total_sessions": 3,
+      "session_problems_solved": 0,
+      "session_problems_max": 12,
+      "contest_solved": 0,
+      "contest_score": 0,
+      "contest_accuracy": 0,
+      "contest_last_accepted": "NA",
+      "chapter_score": 0,
+      "chapters_problems_solved": 0,
+      "chapter_breakdown": [
+        {
+          "label": "Recursion Practice",
+          "solved": 0,
+          "max": 6
+        },
+        {
+          "label": "DP Practice (Ch.3)",
+          "solved": 0,
+          "max": 3
+        },
+        {
+          "label": "DP Practice (Ch.4)",
+          "solved": 0,
+          "max": 3
+        }
+      ]
+    },
+    {
+      "name": "DATTA SAI KRISHNA",
+      "email": "Sackri10@gmail.com",
+      "username": "imdsk28",
+      "college": null,
+      "sessions": [
+        {
+          "label": "Session 1",
+          "time_seconds": 4968,
+          "time_display": "1h 22m",
+          "problems_solved": 0,
+          "max_problems": 6
+        },
+        {
+          "label": "Session 2",
+          "time_seconds": 571,
+          "time_display": "9m",
+          "problems_solved": 0,
+          "max_problems": 3
+        },
+        {
+          "label": "Session 3",
+          "time_seconds": 7266,
+          "time_display": "2h 1m",
+          "problems_solved": 0,
+          "max_problems": 3
+        }
+      ],
+      "sessions_attended": 3,
+      "total_sessions": 3,
+      "session_problems_solved": 0,
+      "session_problems_max": 12,
+      "contest_solved": 0,
+      "contest_score": 0,
+      "contest_accuracy": 0,
+      "contest_last_accepted": "NA",
+      "chapter_score": 0,
+      "chapters_problems_solved": 0,
+      "chapter_breakdown": [
+        {
+          "label": "Recursion Practice",
+          "solved": 0,
+          "max": 6
+        },
+        {
+          "label": "DP Practice (Ch.3)",
+          "solved": 0,
+          "max": 3
+        },
+        {
+          "label": "DP Practice (Ch.4)",
+          "solved": 0,
+          "max": 3
+        }
+      ]
+    },
+    {
+      "name": "Divya Reddy",
+      "email": "divyareddy7676@gmail.com",
+      "username": "divya_batthula",
+      "college": "California state university",
+      "sessions": [
+        {
+          "label": "Session 1",
+          "time_seconds": 5152,
+          "time_display": "1h 25m",
+          "problems_solved": 5,
+          "max_problems": 6
+        },
+        {
+          "label": "Session 2",
+          "time_seconds": 0,
+          "time_display": "0m",
+          "problems_solved": 1,
+          "max_problems": 3
+        },
+        {
+          "label": "Session 3",
+          "time_seconds": 0,
+          "time_display": "0m",
+          "problems_solved": 0,
+          "max_problems": 3
+        }
+      ],
+      "sessions_attended": 1,
+      "total_sessions": 3,
+      "session_problems_solved": 6,
+      "session_problems_max": 12,
+      "contest_solved": 3,
+      "contest_score": 45,
+      "contest_accuracy": 37.5,
+      "contest_last_accepted": "6 hours ago",
+      "chapter_score": 85,
+      "chapters_problems_solved": 6,
+      "chapter_breakdown": [
+        {
+          "label": "Recursion Practice",
+          "solved": 5,
+          "max": 6
+        },
+        {
+          "label": "DP Practice (Ch.3)",
+          "solved": 1,
+          "max": 3
+        },
+        {
+          "label": "DP Practice (Ch.4)",
+          "solved": 0,
+          "max": 3
+        }
+      ]
+    },
+    {
+      "name": "Shreya Khattar",
+      "email": "shreyakhattar06@gmail.com",
+      "username": "shreya_khattar",
+      "college": "(IGDTUW) - Indira Gandhi Delhi Technical University for Women, Delhi",
+      "sessions": [
+        {
+          "label": "Session 1",
+          "time_seconds": 5102,
+          "time_display": "1h 25m",
+          "problems_solved": 4,
+          "max_problems": 6
+        },
+        {
+          "label": "Session 2",
+          "time_seconds": 5976,
+          "time_display": "1h 39m",
+          "problems_solved": 2,
+          "max_problems": 3
+        },
+        {
+          "label": "Session 3",
+          "time_seconds": 6405,
+          "time_display": "1h 46m",
+          "problems_solved": 0,
+          "max_problems": 3
+        }
+      ],
+      "sessions_attended": 3,
+      "total_sessions": 3,
+      "session_problems_solved": 6,
+      "session_problems_max": 12,
+      "contest_solved": 0,
+      "contest_score": 0,
+      "contest_accuracy": 0,
+      "contest_last_accepted": "NA",
+      "chapter_score": 105,
+      "chapters_problems_solved": 6,
+      "chapter_breakdown": [
+        {
+          "label": "Recursion Practice",
+          "solved": 4,
+          "max": 6
+        },
+        {
+          "label": "DP Practice (Ch.3)",
+          "solved": 2,
+          "max": 3
+        },
+        {
+          "label": "DP Practice (Ch.4)",
+          "solved": 0,
+          "max": 3
+        }
+      ]
+    },
+    {
+      "name": "Padmasree A",
+      "email": "padmasree1289@gmail.com",
+      "username": "padmasree",
+      "college": null,
+      "sessions": [
+        {
+          "label": "Session 1",
+          "time_seconds": 5492,
+          "time_display": "1h 31m",
+          "problems_solved": 0,
+          "max_problems": 6
+        },
+        {
+          "label": "Session 2",
+          "time_seconds": 7404,
+          "time_display": "2h 3m",
+          "problems_solved": 0,
+          "max_problems": 3
+        },
+        {
+          "label": "Session 3",
+          "time_seconds": 7468,
+          "time_display": "2h 4m",
+          "problems_solved": 0,
+          "max_problems": 3
+        }
+      ],
+      "sessions_attended": 3,
+      "total_sessions": 3,
+      "session_problems_solved": 0,
+      "session_problems_max": 12,
+      "contest_solved": 0,
+      "contest_score": 0,
+      "contest_accuracy": 0,
+      "contest_last_accepted": "NA",
+      "chapter_score": 0,
+      "chapters_problems_solved": 0,
+      "chapter_breakdown": [
+        {
+          "label": "Recursion Practice",
+          "solved": 0,
+          "max": 6
+        },
+        {
+          "label": "DP Practice (Ch.3)",
+          "solved": 0,
+          "max": 3
+        },
+        {
+          "label": "DP Practice (Ch.4)",
+          "solved": 0,
+          "max": 3
+        }
+      ]
+    },
+    {
+      "name": "Kurapati sai siri Vaishnavi",
+      "email": "kurvaishu04@gmail.com",
+      "username": "vaishnavi_kurapati",
+      "college": "KMIT",
+      "sessions": [
+        {
+          "label": "Session 1",
+          "time_seconds": 5435,
+          "time_display": "1h 30m",
+          "problems_solved": 2,
+          "max_problems": 6
+        },
+        {
+          "label": "Session 2",
+          "time_seconds": 7087,
+          "time_display": "1h 58m",
+          "problems_solved": 1,
+          "max_problems": 3
+        },
+        {
+          "label": "Session 3",
+          "time_seconds": 7417,
+          "time_display": "2h 3m",
+          "problems_solved": 0,
+          "max_problems": 3
+        }
+      ],
+      "sessions_attended": 3,
+      "total_sessions": 3,
+      "session_problems_solved": 3,
+      "session_problems_max": 12,
+      "contest_solved": 0,
+      "contest_score": 0,
+      "contest_accuracy": 0,
+      "contest_last_accepted": "NA",
+      "chapter_score": 40,
+      "chapters_problems_solved": 3,
+      "chapter_breakdown": [
+        {
+          "label": "Recursion Practice",
+          "solved": 2,
+          "max": 6
+        },
+        {
+          "label": "DP Practice (Ch.3)",
+          "solved": 1,
+          "max": 3
+        },
+        {
+          "label": "DP Practice (Ch.4)",
+          "solved": 0,
+          "max": 3
+        }
+      ]
+    },
+    {
+      "name": "Rishu Kumar",
+      "email": "rishu356@gmail.com",
+      "username": "rishukumar",
+      "college": null,
+      "sessions": [
+        {
+          "label": "Session 1",
+          "time_seconds": 5369,
+          "time_display": "1h 29m",
+          "problems_solved": 0,
+          "max_problems": 6
+        },
+        {
+          "label": "Session 2",
+          "time_seconds": 7872,
+          "time_display": "2h 11m",
+          "problems_solved": 0,
+          "max_problems": 3
+        },
+        {
+          "label": "Session 3",
+          "time_seconds": 7854,
+          "time_display": "2h 10m",
+          "problems_solved": 0,
+          "max_problems": 3
+        }
+      ],
+      "sessions_attended": 3,
+      "total_sessions": 3,
+      "session_problems_solved": 0,
+      "session_problems_max": 12,
+      "contest_solved": 0,
+      "contest_score": 0,
+      "contest_accuracy": 0,
+      "contest_last_accepted": "NA",
+      "chapter_score": 0,
+      "chapters_problems_solved": 0,
+      "chapter_breakdown": [
+        {
+          "label": "Recursion Practice",
+          "solved": 0,
+          "max": 6
+        },
+        {
+          "label": "DP Practice (Ch.3)",
+          "solved": 0,
+          "max": 3
+        },
+        {
+          "label": "DP Practice (Ch.4)",
+          "solved": 0,
+          "max": 3
+        }
+      ]
+    },
+    {
+      "name": "PUNNANA SURESH",
+      "email": "24pa1a05i3@vishnu.edu.in",
+      "username": "24pa1a05i3-punnana_suresh",
+      "college": "(VITB) - Vishnu Institute of Technology, Bhimavaram, AP",
+      "sessions": [
+        {
+          "label": "Session 1",
+          "time_seconds": 4474,
+          "time_display": "1h 14m",
+          "problems_solved": 0,
+          "max_problems": 6
+        },
+        {
+          "label": "Session 2",
+          "time_seconds": 5817,
+          "time_display": "1h 36m",
+          "problems_solved": 0,
+          "max_problems": 3
+        },
+        {
+          "label": "Session 3",
+          "time_seconds": 7192,
+          "time_display": "1h 59m",
+          "problems_solved": 0,
+          "max_problems": 3
+        }
+      ],
+      "sessions_attended": 3,
+      "total_sessions": 3,
+      "session_problems_solved": 0,
+      "session_problems_max": 12,
+      "contest_solved": 0,
+      "contest_score": 0,
+      "contest_accuracy": 0,
+      "contest_last_accepted": "NA",
+      "chapter_score": 0,
+      "chapters_problems_solved": 0,
+      "chapter_breakdown": [
+        {
+          "label": "Recursion Practice",
+          "solved": 0,
+          "max": 6
+        },
+        {
+          "label": "DP Practice (Ch.3)",
+          "solved": 0,
+          "max": 3
+        },
+        {
+          "label": "DP Practice (Ch.4)",
+          "solved": 0,
+          "max": 3
+        }
+      ]
+    },
+    {
+      "name": "Badri Narayanan",
+      "email": "badhricodes@gmail.com",
+      "username": "badhricodes",
+      "college": null,
+      "sessions": [
+        {
+          "label": "Session 1",
+          "time_seconds": 5328,
+          "time_display": "1h 28m",
+          "problems_solved": 6,
+          "max_problems": 6
+        },
+        {
+          "label": "Session 2",
+          "time_seconds": 6986,
+          "time_display": "1h 56m",
+          "problems_solved": 1,
+          "max_problems": 3
+        },
+        {
+          "label": "Session 3",
+          "time_seconds": 1654,
+          "time_display": "27m",
+          "problems_solved": 0,
+          "max_problems": 3
+        }
+      ],
+      "sessions_attended": 3,
+      "total_sessions": 3,
+      "session_problems_solved": 7,
+      "session_problems_max": 12,
+      "contest_solved": 1,
+      "contest_score": 15,
+      "contest_accuracy": 33.3,
+      "contest_last_accepted": "2 days ago",
+      "chapter_score": 100,
+      "chapters_problems_solved": 7,
+      "chapter_breakdown": [
+        {
+          "label": "Recursion Practice",
+          "solved": 6,
+          "max": 6
+        },
+        {
+          "label": "DP Practice (Ch.3)",
+          "solved": 1,
+          "max": 3
+        },
+        {
+          "label": "DP Practice (Ch.4)",
+          "solved": 0,
+          "max": 3
+        }
+      ]
+    },
+    {
+      "name": "Varun Manchikanti",
+      "email": "manchikantivarun05@gmail.com",
+      "username": "22ag1a0534-varun",
+      "college": "(ACE) ACE Engineering College, Ghatkesar, Hyderabad.",
+      "sessions": [
+        {
+          "label": "Session 1",
+          "time_seconds": 5192,
+          "time_display": "1h 26m",
+          "problems_solved": 6,
+          "max_problems": 6
+        },
+        {
+          "label": "Session 2",
+          "time_seconds": 7202,
+          "time_display": "2h 0m",
+          "problems_solved": 3,
+          "max_problems": 3
+        },
+        {
+          "label": "Session 3",
+          "time_seconds": 7458,
+          "time_display": "2h 4m",
+          "problems_solved": 1,
+          "max_problems": 3
+        }
+      ],
+      "sessions_attended": 3,
+      "total_sessions": 3,
+      "session_problems_solved": 10,
+      "session_problems_max": 12,
+      "contest_solved": 1,
+      "contest_score": 15,
+      "contest_accuracy": 100,
+      "contest_last_accepted": "11 hours ago",
+      "chapter_score": 160,
+      "chapters_problems_solved": 10,
+      "chapter_breakdown": [
+        {
+          "label": "Recursion Practice",
+          "solved": 6,
+          "max": 6
+        },
+        {
+          "label": "DP Practice (Ch.3)",
+          "solved": 3,
+          "max": 3
+        },
+        {
+          "label": "DP Practice (Ch.4)",
+          "solved": 1,
+          "max": 3
+        }
+      ]
+    },
+    {
+      "name": "Satyam Bhardwaj",
+      "email": "bhsatyam31@gmail.com",
+      "username": "na-satyam",
+      "college": "NA",
+      "sessions": [
+        {
+          "label": "Session 1",
+          "time_seconds": 5177,
+          "time_display": "1h 26m",
+          "problems_solved": 5,
+          "max_problems": 6
+        },
+        {
+          "label": "Session 2",
+          "time_seconds": 6937,
+          "time_display": "1h 55m",
+          "problems_solved": 0,
+          "max_problems": 3
+        },
+        {
+          "label": "Session 3",
+          "time_seconds": 7384,
+          "time_display": "2h 3m",
+          "problems_solved": 0,
+          "max_problems": 3
+        }
+      ],
+      "sessions_attended": 3,
+      "total_sessions": 3,
+      "session_problems_solved": 5,
+      "session_problems_max": 12,
+      "contest_solved": 0,
+      "contest_score": 0,
+      "contest_accuracy": 0,
+      "contest_last_accepted": "NA",
+      "chapter_score": 75,
+      "chapters_problems_solved": 5,
+      "chapter_breakdown": [
+        {
+          "label": "Recursion Practice",
+          "solved": 5,
+          "max": 6
+        },
+        {
+          "label": "DP Practice (Ch.3)",
+          "solved": 0,
+          "max": 3
+        },
+        {
+          "label": "DP Practice (Ch.4)",
+          "solved": 0,
+          "max": 3
+        }
+      ]
+    },
+    {
+      "name": "Nishant Singh",
+      "email": "nishantgsingh07@gmail.com",
+      "username": "kobayashi_maru",
+      "college": "SRMCEM",
+      "sessions": [
+        {
+          "label": "Session 1",
+          "time_seconds": 0,
+          "time_display": "0m",
+          "problems_solved": 0,
+          "max_problems": 6
+        },
+        {
+          "label": "Session 2",
+          "time_seconds": 0,
+          "time_display": "0m",
+          "problems_solved": 0,
+          "max_problems": 3
+        },
+        {
+          "label": "Session 3",
+          "time_seconds": 0,
+          "time_display": "0m",
+          "problems_solved": 0,
+          "max_problems": 3
+        }
+      ],
+      "sessions_attended": 0,
+      "total_sessions": 3,
+      "session_problems_solved": 0,
+      "session_problems_max": 12,
+      "contest_solved": 0,
+      "contest_score": 0,
+      "contest_accuracy": 0,
+      "contest_last_accepted": "NA",
+      "chapter_score": 0,
+      "chapters_problems_solved": 0,
+      "chapter_breakdown": [
+        {
+          "label": "Recursion Practice",
+          "solved": 0,
+          "max": 6
+        },
+        {
+          "label": "DP Practice (Ch.3)",
+          "solved": 0,
+          "max": 3
+        },
+        {
+          "label": "DP Practice (Ch.4)",
+          "solved": 0,
+          "max": 3
+        }
+      ]
+    },
+    {
+      "name": "POORNA SASANK VANDANAPU",
+      "email": "klucse2000030814@gmail.com",
+      "username": "200003081-poornasasankvandanapu",
+      "college": "KL UNIVERSITY",
+      "sessions": [
+        {
+          "label": "Session 1",
+          "time_seconds": 5731,
+          "time_display": "1h 35m",
+          "problems_solved": 6,
+          "max_problems": 6
+        },
+        {
+          "label": "Session 2",
+          "time_seconds": 8063,
+          "time_display": "2h 14m",
+          "problems_solved": 1,
+          "max_problems": 3
+        },
+        {
+          "label": "Session 3",
+          "time_seconds": 7870,
+          "time_display": "2h 11m",
+          "problems_solved": 0,
+          "max_problems": 3
+        }
+      ],
+      "sessions_attended": 3,
+      "total_sessions": 3,
+      "session_problems_solved": 7,
+      "session_problems_max": 12,
+      "contest_solved": 0,
+      "contest_score": 0,
+      "contest_accuracy": 0,
+      "contest_last_accepted": "NA",
+      "chapter_score": 100,
+      "chapters_problems_solved": 7,
+      "chapter_breakdown": [
+        {
+          "label": "Recursion Practice",
+          "solved": 6,
+          "max": 6
+        },
+        {
+          "label": "DP Practice (Ch.3)",
+          "solved": 1,
+          "max": 3
+        },
+        {
+          "label": "DP Practice (Ch.4)",
+          "solved": 0,
+          "max": 3
+        }
+      ]
+    },
+    {
+      "name": "Chada Praneeth",
+      "email": "chadapraneethreddy0@gmail.com",
+      "username": "23h51a6680-praneeth",
+      "college": null,
+      "sessions": [
+        {
+          "label": "Session 1",
+          "time_seconds": 5279,
+          "time_display": "1h 27m",
+          "problems_solved": 6,
+          "max_problems": 6
+        },
+        {
+          "label": "Session 2",
+          "time_seconds": 7696,
+          "time_display": "2h 8m",
+          "problems_solved": 2,
+          "max_problems": 3
+        },
+        {
+          "label": "Session 3",
+          "time_seconds": 7763,
+          "time_display": "2h 9m",
+          "problems_solved": 0,
+          "max_problems": 3
+        }
+      ],
+      "sessions_attended": 3,
+      "total_sessions": 3,
+      "session_problems_solved": 8,
+      "session_problems_max": 12,
+      "contest_solved": 4,
+      "contest_score": 70,
+      "contest_accuracy": 100,
+      "contest_last_accepted": "11 hours ago",
+      "chapter_score": 120,
+      "chapters_problems_solved": 8,
+      "chapter_breakdown": [
+        {
+          "label": "Recursion Practice",
+          "solved": 6,
+          "max": 6
+        },
+        {
+          "label": "DP Practice (Ch.3)",
+          "solved": 2,
+          "max": 3
+        },
+        {
+          "label": "DP Practice (Ch.4)",
+          "solved": 0,
+          "max": 3
+        }
+      ]
+    },
+    {
+      "name": "Mallina Bharat Sai",
+      "email": "24pa1a12c5@vishnu.edu.in",
+      "username": "24pa1a12c5-mallina_bharat",
+      "college": "(VITB) - Vishnu Institute of Technology, Bhimavaram, AP",
+      "sessions": [
+        {
+          "label": "Session 1",
+          "time_seconds": 5291,
+          "time_display": "1h 28m",
+          "problems_solved": 5,
+          "max_problems": 6
+        },
+        {
+          "label": "Session 2",
+          "time_seconds": 6706,
+          "time_display": "1h 51m",
+          "problems_solved": 1,
+          "max_problems": 3
+        },
+        {
+          "label": "Session 3",
+          "time_seconds": 7592,
+          "time_display": "2h 6m",
+          "problems_solved": 0,
+          "max_problems": 3
+        }
+      ],
+      "sessions_attended": 3,
+      "total_sessions": 3,
+      "session_problems_solved": 6,
+      "session_problems_max": 12,
+      "contest_solved": 9,
+      "contest_score": 180,
+      "contest_accuracy": 69.2,
+      "contest_last_accepted": "11 hours ago",
+      "chapter_score": 85,
+      "chapters_problems_solved": 6,
+      "chapter_breakdown": [
+        {
+          "label": "Recursion Practice",
+          "solved": 5,
+          "max": 6
+        },
+        {
+          "label": "DP Practice (Ch.3)",
+          "solved": 1,
+          "max": 3
+        },
+        {
+          "label": "DP Practice (Ch.4)",
+          "solved": 0,
+          "max": 3
+        }
+      ]
+    },
+    {
+      "name": "AKULA YASHWANTH PEDDA NAGA SAI MURALI",
+      "email": "24pa1a0513@vishnu.edu.in",
+      "username": "24pa1a0513-yashwanth_pedd",
+      "college": "(VITB) - Vishnu Institute of Technology, Bhimavaram, AP",
+      "sessions": [
+        {
+          "label": "Session 1",
+          "time_seconds": 1349,
+          "time_display": "22m",
+          "problems_solved": 5,
+          "max_problems": 6
+        },
+        {
+          "label": "Session 2",
+          "time_seconds": 6631,
+          "time_display": "1h 50m",
+          "problems_solved": 1,
+          "max_problems": 3
+        },
+        {
+          "label": "Session 3",
+          "time_seconds": 7622,
+          "time_display": "2h 7m",
+          "problems_solved": 0,
+          "max_problems": 3
+        }
+      ],
+      "sessions_attended": 3,
+      "total_sessions": 3,
+      "session_problems_solved": 6,
+      "session_problems_max": 12,
+      "contest_solved": 3,
+      "contest_score": 45,
+      "contest_accuracy": 60,
+      "contest_last_accepted": "11 hours ago",
+      "chapter_score": 85,
+      "chapters_problems_solved": 6,
+      "chapter_breakdown": [
+        {
+          "label": "Recursion Practice",
+          "solved": 5,
+          "max": 6
+        },
+        {
+          "label": "DP Practice (Ch.3)",
+          "solved": 1,
+          "max": 3
+        },
+        {
+          "label": "DP Practice (Ch.4)",
+          "solved": 0,
+          "max": 3
+        }
+      ]
+    },
+    {
+      "name": "ALAMURI VENKATA NAGA SAI GANESH KUMAR",
+      "email": "25pa5a0502@vishnu.edu.in",
+      "username": "25pa5a0502-alamuri",
+      "college": "(VITB) - Vishnu Institute of Technology, Bhimavaram, AP",
+      "sessions": [
+        {
+          "label": "Session 1",
+          "time_seconds": 5306,
+          "time_display": "1h 28m",
+          "problems_solved": 6,
+          "max_problems": 6
+        },
+        {
+          "label": "Session 2",
+          "time_seconds": 0,
+          "time_display": "0m",
+          "problems_solved": 2,
+          "max_problems": 3
+        },
+        {
+          "label": "Session 3",
+          "time_seconds": 7630,
+          "time_display": "2h 7m",
+          "problems_solved": 0,
+          "max_problems": 3
+        }
+      ],
+      "sessions_attended": 2,
+      "total_sessions": 3,
+      "session_problems_solved": 8,
+      "session_problems_max": 12,
+      "contest_solved": 1,
+      "contest_score": 15,
+      "contest_accuracy": 100,
+      "contest_last_accepted": "11 hours ago",
+      "chapter_score": 120,
+      "chapters_problems_solved": 8,
+      "chapter_breakdown": [
+        {
+          "label": "Recursion Practice",
+          "solved": 6,
+          "max": 6
+        },
+        {
+          "label": "DP Practice (Ch.3)",
+          "solved": 2,
+          "max": 3
+        },
+        {
+          "label": "DP Practice (Ch.4)",
+          "solved": 0,
+          "max": 3
+        }
+      ]
+    },
+    {
+      "name": "Praveen Palla",
+      "email": "ppalla485@gmail.com",
+      "username": "ppalla485",
+      "college": null,
+      "sessions": [
+        {
+          "label": "Session 1",
+          "time_seconds": 5026,
+          "time_display": "1h 23m",
+          "problems_solved": 3,
+          "max_problems": 6
+        },
+        {
+          "label": "Session 2",
+          "time_seconds": 7139,
+          "time_display": "1h 58m",
+          "problems_solved": 0,
+          "max_problems": 3
+        },
+        {
+          "label": "Session 3",
+          "time_seconds": 6731,
+          "time_display": "1h 52m",
+          "problems_solved": 0,
+          "max_problems": 3
+        }
+      ],
+      "sessions_attended": 3,
+      "total_sessions": 3,
+      "session_problems_solved": 3,
+      "session_problems_max": 12,
+      "contest_solved": 0,
+      "contest_score": 0,
+      "contest_accuracy": 0,
+      "contest_last_accepted": "NA",
+      "chapter_score": 45,
+      "chapters_problems_solved": 3,
+      "chapter_breakdown": [
+        {
+          "label": "Recursion Practice",
+          "solved": 3,
+          "max": 6
+        },
+        {
+          "label": "DP Practice (Ch.3)",
+          "solved": 0,
+          "max": 3
+        },
+        {
+          "label": "DP Practice (Ch.4)",
+          "solved": 0,
+          "max": 3
+        }
+      ]
+    },
+    {
+      "name": "Saranya Pammi",
+      "email": "saranyapammi@gmail.com",
+      "username": "spammi127",
+      "college": null,
+      "sessions": [
+        {
+          "label": "Session 1",
+          "time_seconds": 5290,
+          "time_display": "1h 28m",
+          "problems_solved": 4,
+          "max_problems": 6
+        },
+        {
+          "label": "Session 2",
+          "time_seconds": 6888,
+          "time_display": "1h 54m",
+          "problems_solved": 0,
+          "max_problems": 3
+        },
+        {
+          "label": "Session 3",
+          "time_seconds": 7382,
+          "time_display": "2h 3m",
+          "problems_solved": 0,
+          "max_problems": 3
+        }
+      ],
+      "sessions_attended": 3,
+      "total_sessions": 3,
+      "session_problems_solved": 4,
+      "session_problems_max": 12,
+      "contest_solved": 0,
+      "contest_score": 0,
+      "contest_accuracy": 0,
+      "contest_last_accepted": "NA",
+      "chapter_score": 60,
+      "chapters_problems_solved": 4,
+      "chapter_breakdown": [
+        {
+          "label": "Recursion Practice",
+          "solved": 4,
+          "max": 6
+        },
+        {
+          "label": "DP Practice (Ch.3)",
+          "solved": 0,
+          "max": 3
+        },
+        {
+          "label": "DP Practice (Ch.4)",
+          "solved": 0,
+          "max": 3
+        }
+      ]
+    },
+    {
+      "name": "Seelam Poornica",
+      "email": "24pa1a05k9@vishnu.edu.in",
+      "username": "24pa1a05k9-seelam_poornic",
+      "college": "(VITB) - Vishnu Institute of Technology, Bhimavaram, AP",
+      "sessions": [
+        {
+          "label": "Session 1",
+          "time_seconds": 5236,
+          "time_display": "1h 27m",
+          "problems_solved": 6,
+          "max_problems": 6
+        },
+        {
+          "label": "Session 2",
+          "time_seconds": 6950,
+          "time_display": "1h 55m",
+          "problems_solved": 3,
+          "max_problems": 3
+        },
+        {
+          "label": "Session 3",
+          "time_seconds": 7552,
+          "time_display": "2h 5m",
+          "problems_solved": 0,
+          "max_problems": 3
+        }
+      ],
+      "sessions_attended": 3,
+      "total_sessions": 3,
+      "session_problems_solved": 9,
+      "session_problems_max": 12,
+      "contest_solved": 1,
+      "contest_score": 15,
+      "contest_accuracy": 100,
+      "contest_last_accepted": "11 hours ago",
+      "chapter_score": 145,
+      "chapters_problems_solved": 9,
+      "chapter_breakdown": [
+        {
+          "label": "Recursion Practice",
+          "solved": 6,
+          "max": 6
+        },
+        {
+          "label": "DP Practice (Ch.3)",
+          "solved": 3,
+          "max": 3
+        },
+        {
+          "label": "DP Practice (Ch.4)",
+          "solved": 0,
+          "max": 3
+        }
+      ]
+    },
+    {
+      "name": "Koushik Soma",
+      "email": "koushiksoma05@gmail.com",
+      "username": "23h51a6250-koushiks",
+      "college": "(CMRCET) - CMR College of Engineering & Technology, Hyderabad.",
+      "sessions": [
+        {
+          "label": "Session 1",
+          "time_seconds": 5791,
+          "time_display": "1h 36m",
+          "problems_solved": 2,
+          "max_problems": 6
+        },
+        {
+          "label": "Session 2",
+          "time_seconds": 0,
+          "time_display": "0m",
+          "problems_solved": 0,
+          "max_problems": 3
+        },
+        {
+          "label": "Session 3",
+          "time_seconds": 7548,
+          "time_display": "2h 5m",
+          "problems_solved": 0,
+          "max_problems": 3
+        }
+      ],
+      "sessions_attended": 2,
+      "total_sessions": 3,
+      "session_problems_solved": 2,
+      "session_problems_max": 12,
+      "contest_solved": 1,
+      "contest_score": 15,
+      "contest_accuracy": 100,
+      "contest_last_accepted": "11 hours ago",
+      "chapter_score": 30,
+      "chapters_problems_solved": 2,
+      "chapter_breakdown": [
+        {
+          "label": "Recursion Practice",
+          "solved": 2,
+          "max": 6
+        },
+        {
+          "label": "DP Practice (Ch.3)",
+          "solved": 0,
+          "max": 3
+        },
+        {
+          "label": "DP Practice (Ch.4)",
+          "solved": 0,
+          "max": 3
+        }
+      ]
+    },
+    {
+      "name": "Saivarun Thelukonti",
+      "email": "saivarshathelukonti@gmail.com",
+      "username": "23h51a05ax-varsha",
+      "college": "(CMRCET) - CMR College of Engineering & Technology, Hyderabad.",
+      "sessions": [
+        {
+          "label": "Session 1",
+          "time_seconds": 1806,
+          "time_display": "30m",
+          "problems_solved": 3,
+          "max_problems": 6
+        },
+        {
+          "label": "Session 2",
+          "time_seconds": 0,
+          "time_display": "0m",
+          "problems_solved": 0,
+          "max_problems": 3
+        },
+        {
+          "label": "Session 3",
+          "time_seconds": 0,
+          "time_display": "0m",
+          "problems_solved": 0,
+          "max_problems": 3
+        }
+      ],
+      "sessions_attended": 1,
+      "total_sessions": 3,
+      "session_problems_solved": 3,
+      "session_problems_max": 12,
+      "contest_solved": 1,
+      "contest_score": 15,
+      "contest_accuracy": 100,
+      "contest_last_accepted": "11 hours ago",
+      "chapter_score": 45,
+      "chapters_problems_solved": 3,
+      "chapter_breakdown": [
+        {
+          "label": "Recursion Practice",
+          "solved": 3,
+          "max": 6
+        },
+        {
+          "label": "DP Practice (Ch.3)",
+          "solved": 0,
+          "max": 3
+        },
+        {
+          "label": "DP Practice (Ch.4)",
+          "solved": 0,
+          "max": 3
+        }
+      ]
+    }
+  ]
+}
+</script>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- load data ---------- */
+  const RAW = JSON.parse(document.getElementById('bootcamp-data').textContent);
+  const META = RAW.meta || {};
+  const WEIGHTS = META.weights || { attendance:0.15, sessionProblems:0.30, contest:0.35, chapters:0.20 };
+  const PEOPLE = RAW.participants || [];
+
+  /* ---------- theme ---------- */
+  const root = document.documentElement;
+  const prefersLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+  root.setAttribute('data-theme', prefersLight ? 'light' : 'dark');
+  document.getElementById('themeToggle').addEventListener('click', () => {
+    const cur = root.getAttribute('data-theme');
+    root.setAttribute('data-theme', cur === 'dark' ? 'light' : 'dark');
+  });
+
+  /* ---------- compute combined scores ---------- */
+  /* basis is solved-counts throughout, never raw points: chapters use a fixed
+     denominator of 12 (the true total across CH-2/3/4), contest is normalised
+     against the current cohort's highest solved count since the contest is ongoing */
+  const maxContestSolved = Math.max(1, ...PEOPLE.map(p => p.contest_solved || 0));
+  const CHAPTER_MAX = 12;
+
+  const computed = PEOPLE.map(p => {
+    const attendancePct = (p.sessions_attended || 0) / (p.total_sessions || 1);
+    const sessionPct = (p.session_problems_solved || 0) / (p.session_problems_max || 1);
+    const contestPct = (p.contest_solved || 0) / maxContestSolved;
+    const chapterPct = (p.chapters_problems_solved || 0) / CHAPTER_MAX;
+    const combined =
+      attendancePct * WEIGHTS.attendance * 100 +
+      sessionPct * WEIGHTS.sessionProblems * 100 +
+      contestPct * WEIGHTS.contest * 100 +
+      chapterPct * WEIGHTS.chapters * 100;
+    return Object.assign({}, p, {
+      _attendancePct: attendancePct,
+      _sessionPct: sessionPct,
+      _contestPct: contestPct,
+      _chapterPct: chapterPct,
+      _combined: combined
+    });
+  });
+
+  computed.sort((a, b) => {
+    if (b._combined !== a._combined) return b._combined - a._combined;
+    if ((b.contest_solved||0) !== (a.contest_solved||0)) return (b.contest_solved||0) - (a.contest_solved||0);
+    if ((b.session_problems_solved||0) !== (a.session_problems_solved||0)) return (b.session_problems_solved||0) - (a.session_problems_solved||0);
+    return a.name.localeCompare(b.name);
+  });
+  computed.forEach((p, i) => p._rank = i + 1);
+
+  /* ---------- helpers ---------- */
+  function initials(name){
+    return name.trim().split(/\s+/).slice(0,2).map(w => w[0]).join('').toUpperCase();
+  }
+  function tileRow(solved, max, altColor){
+    let html = '<span class="tiles">';
+    for (let i=0;i<max;i++){
+      html += `<span class="tile ${i < solved ? ('filled' + (altColor?' alt':'')) : ''}"></span>`;
+    }
+    html += '</span>';
+    return html;
+  }
+  function round1(n){ return Math.round(n*10)/10; }
+
+  /* ---------- header stats ---------- */
+  document.getElementById('lastUpdated').textContent = META.last_updated || '—';
+  document.getElementById('participantCount').textContent = computed.length;
+  const avg = computed.length ? round1(computed.reduce((s,p)=>s+p._combined,0)/computed.length) : 0;
+  document.getElementById('avgScore').textContent = avg;
+
+  /* ---------- legend ---------- */
+  const legendData = [
+    { label: 'Live session attendance', pct: WEIGHTS.attendance, color: 'var(--violet)' },
+    { label: 'Session problems solved', pct: WEIGHTS.sessionProblems, color: 'var(--mint)' },
+    { label: 'Master contest solved count', pct: WEIGHTS.contest, color: 'var(--gold)' },
+    { label: 'Chapter solved count', pct: WEIGHTS.chapters, color: 'var(--bronze)' },
+  ];
+  document.getElementById('legendBars').innerHTML = legendData.map(l => `
+    <div class="legend-bar-row">
+      <div class="lbl">${l.label}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${l.pct*100}%; background:${l.color}"></div></div>
+      <div class="pct">${Math.round(l.pct*100)}%</div>
+    </div>`).join('');
+
+  /* ---------- podium ---------- */
+  const podiumGrid = document.getElementById('podiumGrid');
+  function renderPodium(){
+    const top3 = computed.slice(0,3);
+    podiumGrid.innerHTML = top3.map(p => `
+      <div class="podium-card rank-${p._rank}">
+        <div class="rank-cell">${p._rank}</div>
+        <div class="avatar">${initials(p.name)}</div>
+        <div class="pname">${p.name}</div>
+        <div class="puser">@${p.username}</div>
+        <div class="pscore">${round1(p._combined)}</div>
+        <div class="pscore-label">combined score / 100</div>
+        <div class="podium-stats">
+          <div class="pstat"><div class="v">${p.sessions_attended}<span class="of">/${p.total_sessions}</span></div><div class="l">Attended sessions</div></div>
+          <div class="pstat"><div class="v">${p.contest_solved}</div><div class="l">Master contest solved</div></div>
+          <div class="pstat"><div class="v">${p.chapters_problems_solved}<span class="of">/12</span></div><div class="l">Chapters solved</div></div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  /* ---------- table ---------- */
+  const tbody = document.getElementById('tableBody');
+  const emptyState = document.getElementById('emptyState');
+  const visibleCount = document.getElementById('visibleCount');
+  let sortKey = 'rank';
+  let sortDir = 1; // 1 asc, -1 desc
+  let query = '';
+
+  function sortValue(p, key){
+    switch(key){
+      case 'rank': return p._rank;
+      case 'combined': return p._combined;
+      case 'attendance': return p.sessions_attended;
+      case 'sessionProblems': return p.session_problems_solved;
+      case 'contest': return p.contest_solved;
+      case 'chapters': return p.chapters_problems_solved;
+      default: return p._rank;
+    }
+  }
+
+  function buildDetailRow(p){
+    return `
+      <div class="detail-block">
+        <h4>Live Sessions</h4>
+        ${p.sessions.map(s => `
+          <div class="detail-line">
+            <span>${s.label} <span class="sub">(${s.time_display})</span></span>
+            <span class="val">${tileRow(s.problems_solved, s.max_problems)}</span>
+          </div>`).join('')}
+      </div>
+      <div class="detail-block">
+        <h4>Master Contest</h4>
+        <div class="detail-line"><span>Solved count</span><span class="val">${p.contest_solved}</span></div>
+        <div class="detail-line"><span>Accuracy</span><span class="val">${p.contest_accuracy}%</span></div>
+        <div class="detail-line"><span>Last accepted</span><span class="val">${p.contest_last_accepted}</span></div>
+      </div>
+      <div class="detail-block">
+        <h4>Chapter Practice</h4>
+        ${p.chapter_breakdown.map(c => `
+          <div class="detail-line">
+            <span>${c.label}</span>
+            <span class="val">${tileRow(c.solved, c.max, true)}</span>
+          </div>`).join('')}
+        <div class="detail-line"><span>Chapter solved count</span><span class="val">${p.chapters_problems_solved}/12</span></div>
+      </div>
+    `;
+  }
+
+  function renderTable(){
+    let list = computed.filter(p => {
+      if (!query) return true;
+      const q = query.toLowerCase();
+      return p.name.toLowerCase().includes(q) ||
+             (p.username||'').toLowerCase().includes(q) ||
+             (p.college||'').toLowerCase().includes(q);
+    });
+
+    list = list.slice().sort((a,b) => (sortValue(a,sortKey) - sortValue(b,sortKey)) * sortDir);
+
+    visibleCount.textContent = list.length === computed.length ? '' : `Showing ${list.length} of ${computed.length}`;
+    emptyState.style.display = list.length ? 'none' : 'block';
+
+    tbody.innerHTML = list.map(p => {
+      const barPct = Math.min(100, Math.round(p._combined));
+      const rankClass = p._rank === 1 ? 'r1' : p._rank === 2 ? 'r2' : p._rank === 3 ? 'r3' : '';
+      return `
+      <tr class="${p._rank<=3?'top3':''}" data-uid="${p.username}">
+        <td><span class="rank-badge ${rankClass}">${p._rank}</span></td>
+        <td>
+          <div class="who">
+            <div class="av">${initials(p.name)}</div>
+            <div class="info">
+              <div class="n">${p.name}</div>
+              <div class="u">@${p.username}</div>
+            </div>
+          </div>
+        </td>
+        <td>
+          <div class="score-cell">
+            <span class="score-num">${round1(p._combined)}</span>
+            <span class="score-bar"><i style="width:${barPct}%"></i></span>
+          </div>
+        </td>
+        <td class="col-hide-sm">${tileRow(p.sessions_attended, p.total_sessions)} <span class="sub">${p.sessions_attended}/${p.total_sessions}</span></td>
+        <td>${p.session_problems_solved}<span class="sub">/${p.session_problems_max}</span></td>
+        <td>${p.contest_solved}<span class="sub"> solved · ${p.contest_accuracy}% acc</span></td>
+        <td class="col-hide-sm">${p.chapters_problems_solved}<span class="sub">/12 solved</span></td>
+        <td><svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></td>
+      </tr>
+      <tr class="detail-row" data-detail-for="${p.username}" style="display:none;">
+        <td colspan="8">
+          <div class="detail-wrap">${buildDetailRow(p)}</div>
+        </td>
+      </tr>
+      `;
+    }).join('');
+
+    tbody.querySelectorAll('tr[data-uid]').forEach(row => {
+      row.addEventListener('click', () => {
+        const uid = row.getAttribute('data-uid');
+        const detail = tbody.querySelector(`tr[data-detail-for="${uid}"]`);
+        const isOpen = detail.style.display !== 'none';
+        detail.style.display = isOpen ? 'none' : '';
+        row.classList.toggle('expanded', !isOpen);
+      });
+    });
+  }
+
+  /* ---------- sorting headers ---------- */
+  document.querySelectorAll('th.sortable').forEach(th => {
+    th.addEventListener('click', () => {
+      const key = th.getAttribute('data-sort');
+      if (sortKey === key){ sortDir *= -1; } else { sortKey = key; sortDir = 1; }
+      document.querySelectorAll('th.sortable').forEach(h => h.classList.remove('active'));
+      th.classList.add('active');
+      th.querySelector('.arrow').textContent = sortDir === 1 ? '▾' : '▴';
+      renderTable();
+    });
+  });
+
+  /* ---------- search ---------- */
+  document.getElementById('searchInput').addEventListener('input', (e) => {
+    query = e.target.value;
+    renderTable();
+  });
+
+  /* ---------- session insights chart ---------- */
+  function renderSessionChart(){
+    const sessionCount = (PEOPLE[0] && PEOPLE[0].sessions) ? PEOPLE[0].sessions.length : 0;
+    if (!sessionCount) return;
+    const total = PEOPLE.length;
+    const stats = [];
+    for (let i = 0; i < sessionCount; i++){
+      let attended = 0, solvedSum = 0, maxSum = 0, label = `Session ${i+1}`;
+      PEOPLE.forEach(p => {
+        const s = p.sessions[i];
+        if (!s) return;
+        label = s.label || label;
+        if (s.time_seconds > 0) attended++;
+        solvedSum += s.problems_solved || 0;
+        maxSum += s.max_problems || 0;
+      });
+      stats.push({
+        label,
+        attendancePct: total ? Math.round((attended/total)*100) : 0,
+        avgSolvedPct: maxSum ? Math.round((solvedSum/maxSum)*100) : 0,
+        attended, total, solvedSum, maxSum
+      });
+    }
+
+    const gridlines = [0,25,50,75,100].map(v => `
+      <div class="gridline" style="bottom:${v*2}px"><span>${v}%</span></div>
+    `).join('');
+
+    const bars = stats.map(s => `
+      <div class="bar-set">
+        <div class="bar-col attendance" style="height:${s.attendancePct*2}px"><span class="bar-val">${s.attendancePct}%</span></div>
+        <div class="bar-col solved" style="height:${s.avgSolvedPct*2}px"><span class="bar-val">${s.avgSolvedPct}%</span></div>
+      </div>
+    `).join('');
+
+    const labels = stats.map(s => `<div class="blabel">${s.label}</div>`).join('');
+
+    document.getElementById('sessionChart').innerHTML = `
+      <div class="bar-group">${gridlines}${bars}</div>
+      <div class="bar-labels">${labels}</div>
+    `;
+
+    document.getElementById('sessionChartFoot').innerHTML = stats.map(s => `
+      <div class="cf-item"><b>${s.attended}/${s.total}</b>attended ${s.label.toLowerCase()}</div>
+      <div class="cf-item"><b>${s.solvedSum}/${s.maxSum}</b>problems solved in ${s.label.toLowerCase()}</div>
+    `).join('');
+  }
+
+  renderPodium();
+  renderTable();
+  renderSessionChart();
+})();
+</script>
+</body>
+</html>
